@@ -30,6 +30,8 @@ Try `python $tool set lift.assembly.json lift --set stroke=0.36 --out short.asse
 
 In `mechanical/examples`, open the hitch, drum or hopper examples to try these mechanisms. The hitch sample sweeps a moving parent by ±30°, and the hopper sample lifts the gate.
 
+The templates ship with schematic dimensions. Calibrated pairs for real machines live outside this kit, in the mod workspace at `DirtyAsphalt/assemblies`: the DA-612 grade ram and the DTF-30 apron ram, both referencing `pinned-cylinder@1` with measured pin centres and strokes. Use them as the pattern for your own calibration. The authoring order, socket ownership and clearance rules are in [the mechanisms guide](../docs/mechanisms.md).
+
 Run `inspect` to see all accepted parameters and their current values. The engine takes metres, kilograms, degrees, and normalized control values from 0 to 1. Bodies rotate around their local origins. A slide translates along its local axis. A hinge rotates around its local axis. Sensors and optional material-specific logic can consume the resulting world-space socket coordinates. Heights, volumes, axle segments and capacities are geometric quantities. Suspension load, vehicle braking and granular material flow require gameplay evidence.
 
 ## Chain anchors and towing hardware

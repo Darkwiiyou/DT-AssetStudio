@@ -1,6 +1,8 @@
 # Authoring Dirt Town assets
 
-Return a single JSON object in the `dirtytools.asset/1` format. Follow the [schema](asset.schema.json). Run `AssetTool.exe new model.json` to create a minimal project. IDs must be unique within a project and contain 1–31 lowercase ASCII letters, digits or underscores. List parents before children.
+Return a single JSON object in the `dirtytools.asset/1` format. Follow the [schema](asset.schema.json) and read [the reference model](examples/yard_dozer.asset.json) for a complete machine-shaped document: 48 named parts, a 5.10 m blade, box and cylinder geometry and ten collision boxes. Run `AssetTool.exe new model.json` to create a minimal project. IDs must be unique within a project and contain 1–31 lowercase ASCII letters, digits or underscores. List parents before children.
+
+This file is the field contract. For the order to model in, editor controls, collision fitting and moving parts, read [the modeling guides](docs/README.md).
 
 Use metres. X is lateral, Y is up, and +Z is forward. Position is the centre in the parent coordinate system. Rotation is in degrees around X, then Y, then Z. Size sets the part's full dimensions before rotation. Children inherit the parent position and rotation. Parent size affects its own geometry only. A cylinder's shaft runs along Y. A wedge has its high edge at negative Z and slopes toward positive Z. A mesh uses vertices inside the unit cube from -0.5 to +0.5 and zero-based counterclockwise triangle indices viewed from outside. The compiler creates flat normals.
 

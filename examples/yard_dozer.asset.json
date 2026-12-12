@@ -1,0 +1,1024 @@
+{
+  "format": "dirtytools.asset/1",
+  "id": "yard_dozer",
+  "parts": [
+    {
+      "id": "chassis",
+      "shape": "box",
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2.7,
+        0.65,
+        4.6
+      ],
+      "material": "graphite",
+      "collision": true
+    },
+    {
+      "id": "hood",
+      "shape": "box",
+      "position": [
+        0,
+        1.7,
+        0.75
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1.9,
+        0.82,
+        2.55
+      ],
+      "material": "industrial_yellow",
+      "collision": true
+    },
+    {
+      "id": "cab",
+      "shape": "box",
+      "position": [
+        0,
+        2.27,
+        -0.92
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1.73,
+        2,
+        1.75
+      ],
+      "material": "industrial_yellow",
+      "collision": true
+    },
+    {
+      "id": "windscreen",
+      "shape": "box",
+      "position": [
+        0,
+        2.48,
+        -0.028
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1.44,
+        0.94,
+        0.05
+      ],
+      "material": "glass_blue",
+      "collision": false
+    },
+    {
+      "id": "left_track",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.58,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.82,
+        0.85,
+        4.33
+      ],
+      "material": "graphite",
+      "collision": true
+    },
+    {
+      "id": "left_roller_0",
+      "shape": "cylinder",
+      "position": [
+        -1.9,
+        0.58,
+        -1.6
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "left_roller_1",
+      "shape": "cylinder",
+      "position": [
+        -1.9,
+        0.58,
+        -0.8
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "left_roller_2",
+      "shape": "cylinder",
+      "position": [
+        -1.9,
+        0.58,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "left_roller_3",
+      "shape": "cylinder",
+      "position": [
+        -1.9,
+        0.58,
+        0.8000000000000003
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "left_roller_4",
+      "shape": "cylinder",
+      "position": [
+        -1.9,
+        0.58,
+        1.6
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "left_shoe_0",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        -2.03
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_1",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        -1.6599999999999997
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_2",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        -1.2899999999999998
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_3",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        -0.9199999999999999
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_4",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        -0.5499999999999998
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_5",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        -0.17999999999999972
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_6",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        0.18999999999999995
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_7",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        0.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_8",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        0.9300000000000002
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_9",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        1.3000000000000003
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_10",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        1.6700000000000004
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_shoe_11",
+      "shape": "box",
+      "position": [
+        -1.49,
+        0.12,
+        2.0400000000000005
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "left_glass",
+      "shape": "box",
+      "position": [
+        -0.878,
+        2.48,
+        -0.92
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.04,
+        0.94,
+        1.36
+      ],
+      "material": "glass_blue",
+      "collision": false
+    },
+    {
+      "id": "left_arm",
+      "shape": "box",
+      "position": [
+        -1.58,
+        0.72,
+        1.93
+      ],
+      "rotation": [
+        -8,
+        0,
+        0
+      ],
+      "size": [
+        0.21,
+        0.24,
+        2.43
+      ],
+      "material": "industrial_yellow",
+      "collision": true
+    },
+    {
+      "id": "right_track",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.58,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.82,
+        0.85,
+        4.33
+      ],
+      "material": "graphite",
+      "collision": true
+    },
+    {
+      "id": "right_roller_0",
+      "shape": "cylinder",
+      "position": [
+        1.9,
+        0.58,
+        -1.6
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "right_roller_1",
+      "shape": "cylinder",
+      "position": [
+        1.9,
+        0.58,
+        -0.8
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "right_roller_2",
+      "shape": "cylinder",
+      "position": [
+        1.9,
+        0.58,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "right_roller_3",
+      "shape": "cylinder",
+      "position": [
+        1.9,
+        0.58,
+        0.8000000000000003
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "right_roller_4",
+      "shape": "cylinder",
+      "position": [
+        1.9,
+        0.58,
+        1.6
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "size": [
+        0.76,
+        0.07,
+        0.76
+      ],
+      "material": "track_steel",
+      "collision": false,
+      "segments": 12
+    },
+    {
+      "id": "right_shoe_0",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        -2.03
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_1",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        -1.6599999999999997
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_2",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        -1.2899999999999998
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_3",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        -0.9199999999999999
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_4",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        -0.5499999999999998
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_5",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        -0.17999999999999972
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_6",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        0.18999999999999995
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_7",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        0.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_8",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        0.9300000000000002
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_9",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        1.3000000000000003
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_10",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        1.6700000000000004
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_shoe_11",
+      "shape": "box",
+      "position": [
+        1.49,
+        0.12,
+        2.0400000000000005
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.87,
+        0.11,
+        0.21
+      ],
+      "material": "track_steel",
+      "collision": false
+    },
+    {
+      "id": "right_glass",
+      "shape": "box",
+      "position": [
+        0.878,
+        2.48,
+        -0.92
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.04,
+        0.94,
+        1.36
+      ],
+      "material": "glass_blue",
+      "collision": false
+    },
+    {
+      "id": "right_arm",
+      "shape": "box",
+      "position": [
+        1.58,
+        0.72,
+        1.93
+      ],
+      "rotation": [
+        -8,
+        0,
+        0
+      ],
+      "size": [
+        0.21,
+        0.24,
+        2.43
+      ],
+      "material": "industrial_yellow",
+      "collision": true
+    },
+    {
+      "id": "roof",
+      "shape": "box",
+      "position": [
+        0,
+        3.3,
+        -0.92
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1.92,
+        0.17,
+        2.03
+      ],
+      "material": "graphite",
+      "collision": true
+    },
+    {
+      "id": "blade",
+      "shape": "box",
+      "position": [
+        0,
+        0.85,
+        3.12
+      ],
+      "rotation": [
+        -9,
+        0,
+        0
+      ],
+      "size": [
+        5.1,
+        1.28,
+        0.2
+      ],
+      "material": "industrial_yellow",
+      "collision": true
+    },
+    {
+      "id": "cutting_edge",
+      "shape": "box",
+      "position": [
+        0,
+        0.22,
+        3.26
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        5.1,
+        0.18,
+        0.26
+      ],
+      "material": "worn_edge",
+      "collision": true
+    },
+    {
+      "id": "stack",
+      "shape": "cylinder",
+      "position": [
+        0.57,
+        2.47,
+        0.94
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.16,
+        0.9,
+        0.16
+      ],
+      "material": "graphite",
+      "collision": false
+    }
+  ]
+}

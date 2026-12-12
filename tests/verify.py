@@ -19,6 +19,9 @@ def run(*args,ok=True,env=None):
     return proc.stdout
 
 with tempfile.TemporaryDirectory() as td:
+    bundled=root/"examples/yard_dozer.asset.json"
+    report=json.loads(run(tool,"check",bundled))
+    assert (report["parts"],report["triangles"],report["box_colliders"])==(48,972,10)
     t=Path(td);test=t/"model.json"
     def put(obj): test.write_text(json.dumps(obj),encoding="utf8")
     run(tool,"new",test);run(tool,"new",test,ok=False)

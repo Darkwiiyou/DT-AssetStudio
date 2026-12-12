@@ -8,6 +8,8 @@ Asset Studio is a Windows x64 editor and command-line toolkit for Dirt Town modd
 | A mechanism with moving bodies, joints and controls | `.assembly.json` | [Try the folding D-ring](#try-the-folding-d-ring) |
 | A first draft from reference photos | `.asset.json` | [Reference images](#draft-from-reference-images) |
 
+The detailed modeling guides are in [docs](docs/README.md): [modeling](docs/modeling.md), [the geometry editor](docs/editor.md), [collision and export](docs/collision-and-export.md) and [mechanisms](docs/mechanisms.md). The reference machine is `examples/yard_dozer.asset.json`.
+
 ## Start the editor
 
 **From GitHub source** — Install Python 3.11 or newer on PATH and Visual Studio 2022 or newer with **Desktop development with C++** and a Windows SDK. Open PowerShell in the folder containing `build.py`. If you downloaded the source ZIP, extract it first.
@@ -50,7 +52,11 @@ Keep the original assembly. Export uses its default pose, and a static snapshot 
 
 ## Create a static model
 
-In the geometry editor, choose **New**, select a part and edit its size, material or parent. Right-drag to orbit, middle-drag to pan and scroll to zoom. Work in metres with X across, Y up and +Z forward. Use **Save As** to keep the editable project.
+Open `examples/yard_dozer.asset.json` to inspect a finished model before starting your own. It is a 48-part tracked dozer with a 5.10 m blade and ten collision boxes, built from box and cylinder parts. Use **Save As** to keep an editable copy.
+
+For a new project, choose **New** and **Add box**. Select a part and edit its **Part ID**, **Shape**, **Material**, **Parent**, position, rotation and size in the part inspector. The shape can be a box, a wedge, a cylinder or an indexed mesh. **Duplicate** and **Delete part** act on the selected part. Work in metres with X across, Y up and +Z forward.
+
+Every control, gesture and panel is listed in the [geometry editor guide](docs/editor.md). For the order to model in, shape choices, materials and limits, read [modeling a machine](docs/modeling.md). Collision fitting and export are in [collision and export](docs/collision-and-export.md), and moving parts are in [mechanisms](docs/mechanisms.md).
 
 To try the same workflow from PowerShell, start with an unused filename. The first line locates the tools in either a built source checkout or an extracted kit.
 

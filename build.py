@@ -17,7 +17,8 @@ def runtime_files():
     """Files loaded by the editor and its CLI, shared with the ZIP packager."""
     for pattern in ("mechanical/*.py", "mechanical/*.json", "mechanical/catalogs/*.json",
                     "mechanical/examples/*.assembly.json", "mechanical/README.md",
-                    "native/export.py", "native/README.md"):
+                    "native/export.py", "native/README.md",
+                    "docs/*.md", "examples/*.asset.json"):
         for path in sorted(HERE.glob(pattern)):
             if path.name != "model_cylinder.py":  # NumPy adapter for external vehicle generators
                 yield path.relative_to(HERE)

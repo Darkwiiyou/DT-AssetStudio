@@ -1,0 +1,103 @@
+# Collision and export
+
+A model that draws is not a model that works. Two questions decide whether geometry reaches a vehicle: do the collision boxes describe the part honestly, and does the export carry the names the vehicle definition expects?
+
+## One box per part, or a fitted list
+
+Every part with collision enabled gets one oriented box by default. The box follows the part and its parents, and it is what the collision overlay draws and what the exporter writes.
+
+A part that needs more than one box sets `collision_boxes`:
+
+```json
+{
+  "id": "blade",
+  "shape": "box",
+  "size": [5.1, 1.28, 0.22],
+  "collision_boxes": [
+    { "center": [0, 0.2, 0], "half": [2.55, 0.44, 0.11] },
+    { "center": [0, -0.36, 0.28], "half": [2.55, 0.1, 0.05], "rot": [0, 0.3826834, 0, 0.9238795] }
+  ]
+}
+```
+
+- `center` is in the part's local space, in metres.
+- `half` is a positive half-extent, never a full size.
+- `rot` is an optional unit XYZW quaternion.
+- The boxes follow the part and its parents, and they do not rescale when the mesh is resized. Update them when you change dimensions.
+- `collision: false` disables every box on the part, including a fitted list.
+
+Rules that avoid most rework:
+
+- Keep working gaps open. A bucket mouth, hopper throat, ring eye or drawbar slot needs separate surrounding boxes, not one box across the opening.
+- Split the part rather than fight the box. Two plates with a gap between them are cheaper than a fitted list on one plate.
+- Round and sloped parts still get boxes in this format. Accept a box that is slightly proud of a cylinder, or split the cylinder so each box is small.
+- Boxes describe the load path. Blade, arms, chassis and running gear collide; mirrors, handrails and glass do not.
+
+## Check the fit before exporting
+
+```powershell
+AssetTool.exe check model.asset.json
+```
+
+The report is JSON. For each colliding part, and again for each of its boxes:
+
+| Field | Meaning | Good value |
+| --- | --- | --- |
+| `under` | Fraction of the part's posed vertices the boxes miss. | `0.0` |
+| `over` | Greatest distance from a box corner to the nearest posed vertex, metres. | Near `0.0` |
+| `volume` | Box volume divided by the posed vertices' bounding volume. | Near `1.0`; low values mean a box much bigger than the part. |
+| `verdict` | `GOOD`, `ROUGH` or `BAD`. | `GOOD` |
+
+`box_budget` reports colliders against the 32-per-rigid-body limit, and `warnings` appears only above it. Repair every ROUGH and BAD entry before publishing: a ROUGH box usually means a box is too big for the part, and a BAD one usually means the boxes are in the wrong space or the part should be split.
+
+`check` also reports `parts`, `triangles` and `box_colliders`. Compare those against the project limits in [modeling.md](modeling.md).
+
+## Export
+
+```powershell
+AssetTool.exe export model.asset.json .\build\model
+```
+
+The export bakes every assembled transform into one static DIGM version 2 root:
+
+- `<id>.mesh` — the geometry.
+- `<id>.collision.json` — the collision sidecar.
+
+Each sidecar entry names the part and gives its `center`, half-extents and XYZW quaternion in metres. That sidecar is authoring metadata for a vehicle or prop adapter; it is not a vehicle. A new machine still needs its own definition, shop entry and save support.
+
+Use one output folder per asset. Exports overwrite by asset ID, so two documents with the same ID in one folder will collide.
+
+## Review the export as an image
+
+```powershell
+AssetStudio.exe --render model.asset.json preview.bmp
+AssetStudio.exe --render model.asset.json preview.bmp catalog
+```
+
+The presets are `catalog`, `catalog-rear` and `catalog-overhead`; each fits the assembled bounds. Use the same preset and the same pose for a before-and-after comparison, otherwise you are comparing cameras rather than geometry. A desktop preview establishes geometry and motion only.
+
+## Live preview
+
+`AssetTool.exe live model.asset.json` writes the validated document to `%LOCALAPPDATA%\DirtyTools\asset-live.json` for a compatible in-game preview. It is a preview file, not an installation, and it does not create a vehicle. The desktop buttons **Publish to game preview** and **Open live inbox** move the same document.
+
+## Several assets in one scene
+
+Set `inspection_scene` to true and give every part a unique ID. The desktop limit rises to 1,536 parts and 65,536 triangles. Use it to inspect a machine with its attachment or two vehicles at a common ground plane, then export the individual assets separately. Each keeps its own origin, hierarchy and triangle budget.
+
+## From a mesh to a drivable machine
+
+1. Group the exported boxes by the physical owner they belong to. The sidecar names the part, not the body.
+2. Author the vehicle definition with those groups as `[[body]]` entries.
+3. On a format-2 machine, set `hull = true` on the supporting chassis bodies that should use native soil contact, keep ground enabled on their shapes, and check articulated halves and steering carriers separately. Leave blades, buckets and other implements independent.
+4. Export motion through [mechanical assemblies](../mechanical/README.md) and [native export](../native/README.md) rather than through the static asset.
+
+The native exporter's own guidance — chassis ownership, thin-steel expansion, 32 boxes per body and per-assembly limits — is in [native/README.md](../native/README.md).
+
+## Checklist
+
+- [ ] `check` exits 0 with every verdict GOOD.
+- [ ] `box_budget` is under the limit, or `warnings` is understood and accepted.
+- [ ] Working openings are still open in the collision overlay.
+- [ ] Decorative parts have collision disabled.
+- [ ] The export folder contains one mesh and one sidecar for this asset.
+- [ ] A review frame from a named preset shows the silhouette and scale you intended.

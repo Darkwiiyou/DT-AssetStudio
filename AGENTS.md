@@ -2,7 +2,7 @@
 
 Work from the folder containing this guide. Start with the [README](README.md) for setup and command examples. In a source checkout, `python build.py --test` builds the Windows tools in `release`. In an extracted kit the executables are beside this guide.
 
-- For static geometry, read [AUTHORING.md](AUTHORING.md) and [asset.schema.json](asset.schema.json). The single-object response format in the authoring guide applies to image drafts. Use metres, X across, Y up and +Z forward. Keep IDs stable and list parents before children.
+- For static geometry, read [AUTHORING.md](AUTHORING.md) and [asset.schema.json](asset.schema.json). The single-object response format in the authoring guide applies to image drafts. Use metres, X across, Y up and +Z forward. Keep IDs stable and list parents before children. The workflow guides are in [docs](docs/README.md); `examples/yard_dozer.asset.json` is a complete worked model.
 - For a mechanism, query `python mechanical/assembly.py catalog` and check `pack_errors`. Resolve each `example` relative to `mechanical`. Copy the assembly to the user's project before editing. Preserve socket ownership, versioned template IDs and the editable source. See [mechanical assemblies](mechanical/README.md).
 - Run `AssetTool.exe check FILE` on static geometry. Inspect `fit`, `warnings` and `box_budget`. Render with `AssetStudio.exe --render FILE preview.bmp catalog` to review the actual pose.
 - Run `python mechanical/assembly.py inspect FILE` and `python mechanical/assembly.py sweep FILE --steps 11` before [native export](native/README.md). Inspect failing poses and repeat the sweep after a fix. Keep each assembly's exports in its own output folder.
