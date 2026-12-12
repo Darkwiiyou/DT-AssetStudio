@@ -1,0 +1,219 @@
+{
+  "access-ladder@1": {
+    "kind": "access-ladder",
+    "revision": 1,
+    "family": "Cab access",
+    "title": "Cab access ladder",
+    "description": "Backed ladder with two bolted mounts per stile and full-width grip strips. First rise is from the wall-base datum. Chassis clearance is measured from the wall to the rear edge of the tread. The deck_mount port locates a landing one pitch above the last tread. Modeled game hardware; walking and climbing are outside the part.",
+    "mounts": [
+      "wall_base"
+    ],
+    "mount_roles": {
+      "wall_base": "Chassis wall projected to level ground under the ladder. Local X spans the rungs, Y rises, +Z projects outward. Fit this socket to a structural wall."
+    },
+    "example": "examples/access_cab.assembly.json",
+    "defaults": {
+      "rungs": 3,
+      "pitch": 0.275,
+      "first_rise": 0.32,
+      "clear_width": 0.42,
+      "tread_depth": 0.065,
+      "tread_thickness": 0.024,
+      "toe_clearance": 0.16,
+      "rail_width": 0.036,
+      "collision": true
+    },
+    "parameters": {
+      "rungs": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 9
+      },
+      "pitch": {
+        "type": "number",
+        "minimum": 0.2,
+        "maximum": 0.35,
+        "unit": "m"
+      },
+      "first_rise": {
+        "type": "number",
+        "minimum": 0.2,
+        "maximum": 0.4,
+        "unit": "m"
+      },
+      "clear_width": {
+        "type": "number",
+        "minimum": 0.3,
+        "maximum": 0.7,
+        "unit": "m"
+      },
+      "tread_depth": {
+        "type": "number",
+        "minimum": 0.035,
+        "maximum": 0.14,
+        "unit": "m"
+      },
+      "tread_thickness": {
+        "type": "number",
+        "minimum": 0.012,
+        "maximum": 0.04,
+        "unit": "m"
+      },
+      "toe_clearance": {
+        "type": "number",
+        "minimum": 0.12,
+        "maximum": 0.28,
+        "unit": "m"
+      },
+      "rail_width": {
+        "type": "number",
+        "minimum": 0.025,
+        "maximum": 0.075,
+        "unit": "m"
+      },
+      "collision": {
+        "type": "boolean"
+      }
+    },
+    "references": [
+      {
+        "title": "NSW Resources Regulator MDG 15 (2020), §4.1.2, primary-access bottom step on level ground",
+        "url": "https://www.resources.nsw.gov.au/sites/default/files/documents/mdg-15-guideline-for-mobile-and-transportable-plant-for-use-at-mines-other-than-underground-coal-mines-2020-version.pdf#page=30"
+      }
+    ]
+  },
+  "grated-platform@1": {
+    "kind": "grated-platform",
+    "revision": 1,
+    "family": "Cab access",
+    "title": "Wall-mounted grated platform",
+    "description": "Open bar grating on a perimeter frame with twin diagonal braces. Raised 20 mm transverse bearing bars carry the native standing surface. Fine longitudinal bars sit 3 mm lower and use visual geometry. Cross-ties set the preferred transverse bar count. Spacing adapts to preserve a 12 mm opening and at most 110 mm between support centers.",
+    "mounts": [
+      "wall"
+    ],
+    "mount_roles": {
+      "wall": "Rear center on the finished top plane where the frame meets its structural host wall. Local X across, +Z outward, Y up. Accepts an access ladder's deck_mount port."
+    },
+    "example": "examples/access_cab.assembly.json",
+    "defaults": {
+      "width": 0.64,
+      "projection": 0.3,
+      "edge_width": 0.026,
+      "bar_height": 0.031,
+      "bar_width": 0.006,
+      "max_gap": 0.024,
+      "bracket_drop": 0.19,
+      "cross_ties": 3,
+      "collision": true
+    },
+    "parameters": {
+      "width": {
+        "type": "number",
+        "minimum": 0.35,
+        "maximum": 1.8,
+        "unit": "m"
+      },
+      "projection": {
+        "type": "number",
+        "minimum": 0.18,
+        "maximum": 0.9,
+        "unit": "m"
+      },
+      "edge_width": {
+        "type": "number",
+        "minimum": 0.018,
+        "maximum": 0.05,
+        "unit": "m"
+      },
+      "bar_height": {
+        "type": "number",
+        "minimum": 0.02,
+        "maximum": 0.07,
+        "unit": "m"
+      },
+      "bar_width": {
+        "type": "number",
+        "minimum": 0.004,
+        "maximum": 0.014,
+        "unit": "m"
+      },
+      "max_gap": {
+        "type": "number",
+        "minimum": 0.012,
+        "maximum": 0.035,
+        "unit": "m"
+      },
+      "bracket_drop": {
+        "type": "number",
+        "minimum": 0.12,
+        "maximum": 0.4,
+        "unit": "m"
+      },
+      "cross_ties": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 8
+      },
+      "collision": {
+        "type": "boolean"
+      }
+    }
+  },
+  "grab-rail@1": {
+    "kind": "grab-rail",
+    "revision": 1,
+    "family": "Cab access",
+    "title": "Return-bend grab rail",
+    "description": "Bent steel handhold with two bolted pads. Mount spacing and bend radius determine straight grip length. Set the minimum grip and rear knuckle clearance. Separate shaft proxies preserve the opening, with visual elbows. This part models the hardware.",
+    "mounts": [
+      "lower_pad"
+    ],
+    "mount_roles": {
+      "lower_pad": "Center of the lower mounting pad on the structural host wall. Local Y goes to the upper mount; +Z points out of the wall. Rotate this socket to fit a sloped or horizontal grip."
+    },
+    "example": "examples/access_cab.assembly.json",
+    "defaults": {
+      "mount_spacing": 0.54,
+      "diameter": 0.032,
+      "bend_radius": 0.052,
+      "hand_clearance": 0.088,
+      "min_grip": 0.22,
+      "collision": true
+    },
+    "parameters": {
+      "mount_spacing": {
+        "type": "number",
+        "minimum": 0.3,
+        "maximum": 0.95,
+        "unit": "m"
+      },
+      "diameter": {
+        "type": "number",
+        "minimum": 0.025,
+        "maximum": 0.045,
+        "unit": "m"
+      },
+      "bend_radius": {
+        "type": "number",
+        "minimum": 0.036,
+        "maximum": 0.092,
+        "unit": "m"
+      },
+      "hand_clearance": {
+        "type": "number",
+        "minimum": 0.055,
+        "maximum": 0.16,
+        "unit": "m"
+      },
+      "min_grip": {
+        "type": "number",
+        "minimum": 0.15,
+        "maximum": 0.45,
+        "unit": "m"
+      },
+      "collision": {
+        "type": "boolean"
+      }
+    }
+  }
+}

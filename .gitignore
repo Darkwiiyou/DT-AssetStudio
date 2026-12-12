@@ -1,0 +1,25 @@
+# Local builds, exports and test output
+/release/
+/dist/
+/build/
+/exports/
+*.exe
+*.dll
+*.obj
+*.pdb
+*.zip
+*.mesh
+*.collision.json
+*.bmp
+imgui.ini
+
+# Local tools
+__pycache__/
+*.py[cod]
+.venv/
+.vs/
+.vscode/
+.env
+.env.*
+Thumbs.db
+.DS_Store

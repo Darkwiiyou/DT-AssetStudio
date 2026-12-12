@@ -1,0 +1,23 @@
+# Authoring Dirt Town assets
+
+Return a single JSON object in the `dirtytools.asset/1` format. Follow the [schema](asset.schema.json). Run `AssetTool.exe new model.json` to create a minimal project. IDs must be unique within a project and contain 1–31 lowercase ASCII letters, digits or underscores. List parents before children.
+
+Use metres. X is lateral, Y is up, and +Z is forward. Position is the centre in the parent coordinate system. Rotation is in degrees around X, then Y, then Z. Size sets the part's full dimensions before rotation. Children inherit the parent position and rotation. Parent size affects its own geometry only. A cylinder's shaft runs along Y. A wedge has its high edge at negative Z and slopes toward positive Z. A mesh uses vertices inside the unit cube from -0.5 to +0.5 and zero-based counterclockwise triangle indices viewed from outside. The compiler creates flat normals.
+
+For a reference photo, establish a known dimension first, such as blade width or wheel diameter. Use a second view when available. Block out the body, running gear and silhouette before details. Use symmetric parts where the references show symmetry. Treat hidden dimensions as estimates; put those estimates in an optional notes string. Do not claim mechanical accuracy from one photo.
+
+For the Dirt Town look, use broad panels and faceted silhouettes, graphite trim, dark running gear, muted cab glass and exposed steel on cutting edges. The industrial yellow, rubber and graphite palette follows the proportions and colors in the stock dozer setup. Put detail selectively on the joints, wheel faces and material-contact surfaces. Decks and construction props can use timber and worn steel. Give primary bodies and working surfaces colliders; keep decorative trim, windows and bolts visual-only.
+
+A colliding part gets one oriented box by default. For a fitted shape, set `collision_boxes` to a list of boxes with a local `center`, positive half-extents `half` in metres and an optional unit XYZW quaternion `rot`. The boxes follow the part and its parents. Update them when resizing geometry. Set `collision` to `false` to disable every box on the part. Keep bucket mouths, bores and other working gaps open.
+
+A project supports 768 parts and 32,768 triangles. Geometry export bakes all transforms into one static DIGM v2 mesh with a JSON collision sidecar. Keep the editable source. For joints, controls and separate rigid bodies, use [mechanical assemblies](mechanical/README.md) and [native export](native/README.md).
+
+For an external rig preview, start the desktop editor with `--watch-pose PROJECT.json`. It frames the initial pose and follows file updates without adding animation frames to the edit history. Ordinary authoring sessions retain their usual undo and external-edit behavior.
+
+Run `AssetTool.exe check FILE` before publishing. For each colliding part and each box, the `fit` report gives `under` (fraction of posed vertices missed), `over` (greatest distance from a box corner to the nearest posed vertex in metres), `volume` (box volume divided by the posed vertex bounds volume) and a GOOD, ROUGH or BAD verdict. Inspect and correct poor fits. The `box_budget` field compares the static total to the 32-box limit for one rigid body. Exceeding it adds `warnings`.
+
+Use `AssetStudio.exe --render FILE preview.bmp` to inspect the silhouette, scale and proportions after an edit. If a compatible live preview is available, `AssetTool.exe live FILE` writes the validated source to `%LOCALAPPDATA%\DirtyTools\asset-live.json`. This does not install a vehicle.
+
+For repeatable full-asset inspection, append `catalog`, `catalog-rear` or `catalog-overhead` after the bitmap path. These views fit the assembled bounds. Use the same preset and pose for a before-and-after comparison.
+
+The desktop editor can inspect coupled assets together. Set `inspection_scene` to true in the assembled document and give its parts unique IDs. The desktop limit for these scenes is 1,536 parts and 65,536 triangles. Edit or export the individual vehicle files for integration. Each vehicle retains its own origin, hierarchy and normal budget.

@@ -1,0 +1,287 @@
+{
+  "flat-windshield@1": {
+    "kind": "flat-windshield",
+    "revision": 1,
+    "family": "Glazing",
+    "title": "Flat windshield",
+    "description": "Single flat cab pane. The opening socket is centered at mid-thickness. Local +Z points outside, +Y up. Optional perimeter metal and rubber seal. glass_blue is an opaque palette swatch. Optional collisions use a local box per facet.",
+    "mounts": [
+      "opening"
+    ],
+    "mount_roles": {
+      "opening": "Pane center at the crown (X across, Y up, +Z outside)"
+    },
+    "example": "examples/glazing_cab.assembly.json",
+    "defaults": {
+      "width": 1.55,
+      "height": 1.08,
+      "thickness": 0.008,
+      "frame": true,
+      "frame_width": 0.032,
+      "frame_depth": 0.036,
+      "gasket": true,
+      "gasket_width": 0.012,
+      "gasket_lip": 0.003,
+      "frame_collision": false,
+      "glass_collision": false
+    },
+    "parameters": {
+      "width": {
+        "type": "number",
+        "minimum": 0.12,
+        "maximum": 5.5,
+        "unit": "m"
+      },
+      "height": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 4,
+        "unit": "m"
+      },
+      "thickness": {
+        "type": "number",
+        "minimum": 0.002,
+        "maximum": 0.045,
+        "unit": "m"
+      },
+      "frame": {
+        "type": "boolean"
+      },
+      "frame_width": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.2,
+        "unit": "m"
+      },
+      "frame_depth": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.18,
+        "unit": "m"
+      },
+      "gasket": {
+        "type": "boolean"
+      },
+      "gasket_width": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.085,
+        "unit": "m"
+      },
+      "gasket_lip": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.03,
+        "unit": "m"
+      },
+      "frame_collision": {
+        "type": "boolean"
+      },
+      "glass_collision": {
+        "type": "boolean"
+      }
+    }
+  },
+  "curved-windshield@1": {
+    "kind": "curved-windshield",
+    "revision": 1,
+    "family": "Glazing",
+    "title": "Curved windshield",
+    "description": "Cylindrically bent cab glass; width is the installed chord at mid-thickness. Choose the controlling radius or included wrap angle. Socket is centered at the forward crown, +Z outside. glass_blue is an opaque palette swatch. Optional collisions use a local box per facet.",
+    "mounts": [
+      "opening"
+    ],
+    "mount_roles": {
+      "opening": "Pane center at the crown (X across, Y up, +Z outside)"
+    },
+    "example": "examples/glazing_cab.assembly.json",
+    "defaults": {
+      "width": 1.55,
+      "height": 1.08,
+      "thickness": 0.008,
+      "frame": true,
+      "frame_width": 0.032,
+      "frame_depth": 0.036,
+      "gasket": true,
+      "gasket_width": 0.012,
+      "gasket_lip": 0.003,
+      "frame_collision": false,
+      "glass_collision": false,
+      "curve_mode": "angle",
+      "radius": 1.2,
+      "angle_deg": 66,
+      "segments": 8
+    },
+    "parameters": {
+      "width": {
+        "type": "number",
+        "minimum": 0.12,
+        "maximum": 5.5,
+        "unit": "m"
+      },
+      "height": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 4,
+        "unit": "m"
+      },
+      "thickness": {
+        "type": "number",
+        "minimum": 0.002,
+        "maximum": 0.045,
+        "unit": "m"
+      },
+      "frame": {
+        "type": "boolean"
+      },
+      "frame_width": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.2,
+        "unit": "m"
+      },
+      "frame_depth": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.18,
+        "unit": "m"
+      },
+      "gasket": {
+        "type": "boolean"
+      },
+      "gasket_width": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.085,
+        "unit": "m"
+      },
+      "gasket_lip": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.03,
+        "unit": "m"
+      },
+      "frame_collision": {
+        "type": "boolean"
+      },
+      "glass_collision": {
+        "type": "boolean"
+      },
+      "curve_mode": {
+        "type": "string",
+        "enum": [
+          "angle",
+          "radius"
+        ]
+      },
+      "radius": {
+        "type": "number",
+        "minimum": 0.065,
+        "maximum": 50,
+        "unit": "m"
+      },
+      "angle_deg": {
+        "type": "number",
+        "minimum": 2,
+        "maximum": 150,
+        "unit": "deg"
+      },
+      "segments": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 24,
+        "unit": "facets"
+      }
+    }
+  },
+  "split-window@1": {
+    "kind": "split-window",
+    "revision": 1,
+    "family": "Glazing",
+    "title": "Split cab window",
+    "description": "Two separate flat lights and a center mullion with optional frame and glazing beads. Rotate the opening socket for the side of a cab. glass_blue is an opaque palette swatch. Optional collisions use a local box per facet.",
+    "mounts": [
+      "opening"
+    ],
+    "mount_roles": {
+      "opening": "Pane center at the crown (X across, Y up, +Z outside)"
+    },
+    "example": "examples/glazing_cab.assembly.json",
+    "defaults": {
+      "width": 1.55,
+      "height": 1.08,
+      "thickness": 0.008,
+      "frame": true,
+      "frame_width": 0.032,
+      "frame_depth": 0.036,
+      "gasket": true,
+      "gasket_width": 0.012,
+      "gasket_lip": 0.003,
+      "frame_collision": false,
+      "glass_collision": false,
+      "mullion_width": 0.036
+    },
+    "parameters": {
+      "width": {
+        "type": "number",
+        "minimum": 0.12,
+        "maximum": 5.5,
+        "unit": "m"
+      },
+      "height": {
+        "type": "number",
+        "minimum": 0.1,
+        "maximum": 4,
+        "unit": "m"
+      },
+      "thickness": {
+        "type": "number",
+        "minimum": 0.002,
+        "maximum": 0.045,
+        "unit": "m"
+      },
+      "frame": {
+        "type": "boolean"
+      },
+      "frame_width": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.2,
+        "unit": "m"
+      },
+      "frame_depth": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.18,
+        "unit": "m"
+      },
+      "gasket": {
+        "type": "boolean"
+      },
+      "gasket_width": {
+        "type": "number",
+        "minimum": 0.003,
+        "maximum": 0.085,
+        "unit": "m"
+      },
+      "gasket_lip": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.03,
+        "unit": "m"
+      },
+      "frame_collision": {
+        "type": "boolean"
+      },
+      "glass_collision": {
+        "type": "boolean"
+      },
+      "mullion_width": {
+        "type": "number",
+        "minimum": 0.004,
+        "maximum": 0.15,
+        "unit": "m"
+      }
+    }
+  }
+}

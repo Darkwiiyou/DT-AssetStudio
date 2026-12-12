@@ -1,0 +1,95 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "folding_d_ring_bench",
+  "name": "Folding D-ring and saddle",
+  "bodies": [
+    {
+      "id": "frame"
+    },
+    {
+      "id": "ring_body",
+      "parent": "frame",
+      "motion": {
+        "kind": "hinge",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "control": "fold",
+        "min": 0,
+        "max": 85
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "id": "pivot",
+      "body": "frame",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rotor",
+      "body": "ring_body",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "tie",
+      "template": "folding-d-ring@1",
+      "mounts": {
+        "bracket": "pivot",
+        "swing": "rotor"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "recovery",
+      "template": "native-chain-anchor@1",
+      "mounts": {
+        "eye": "tie_crown"
+      },
+      "overrides": {
+        "side": "rear"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "deck",
+      "body": "frame",
+      "position": [
+        0,
+        -0.038,
+        0
+      ],
+      "size": [
+        0.18,
+        0.026,
+        0.24
+      ],
+      "shape": "box",
+      "material": "graphite",
+      "collision": true
+    }
+  ]
+}

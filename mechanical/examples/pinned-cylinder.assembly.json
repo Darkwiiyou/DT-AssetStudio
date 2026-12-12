@@ -1,0 +1,86 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "assembly",
+  "name": "assembly",
+  "bodies": [
+    {
+      "id": "frame"
+    },
+    {
+      "id": "slide",
+      "parent": "frame",
+      "position": [
+        0,
+        0,
+        1
+      ],
+      "motion": {
+        "kind": "slide",
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "control": "extend",
+        "min": 0,
+        "max": 0.4
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "id": "base_pin",
+      "body": "frame",
+      "position": [
+        0,
+        0.18,
+        0
+      ]
+    },
+    {
+      "id": "rod_pin",
+      "body": "slide",
+      "position": [
+        0,
+        0.18,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "frame_plate",
+      "body": "frame",
+      "shape": "box",
+      "size": [
+        0.5,
+        0.08,
+        0.25
+      ],
+      "material": "graphite",
+      "collision": true
+    },
+    {
+      "id": "slide_plate",
+      "body": "slide",
+      "shape": "box",
+      "size": [
+        0.5,
+        0.08,
+        0.25
+      ],
+      "material": "graphite",
+      "collision": true
+    }
+  ],
+  "instances": [
+    {
+      "id": "lift",
+      "template": "pinned-cylinder@1",
+      "mounts": {
+        "base": "base_pin",
+        "rod": "rod_pin"
+      }
+    }
+  ]
+}

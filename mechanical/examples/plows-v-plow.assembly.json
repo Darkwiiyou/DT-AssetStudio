@@ -1,0 +1,175 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "v_plow_demo",
+  "name": "Independent V-plow wings",
+  "reference": {
+    "url": "https://cdn.bossplow.com/content/servicecenter/documents/SnowRemovalandIceControlProductSpecs_Print-Final.pdf",
+    "scope": "BOSS DXT 9 ft 2 in family inspiration. Constant-height wings and independent custom carrier dimensions are design estimates."
+  },
+  "bodies": [
+    {
+      "id": "carrier",
+      "mass": 105,
+      "position": [
+        0,
+        0.26,
+        0
+      ]
+    },
+    {
+      "id": "left",
+      "mass": 142,
+      "parent": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": {
+        "kind": "hinge",
+        "control": "left_ctl",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -28,
+        "max": 28,
+        "ram": {
+          "lever": "script",
+          "rate_deg": 18,
+          "torque": 11000
+        }
+      }
+    },
+    {
+      "id": "right",
+      "mass": 142,
+      "parent": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": {
+        "kind": "hinge",
+        "control": "right_ctl",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -28,
+        "max": 28,
+        "ram": {
+          "lever": "script",
+          "rate_deg": 18,
+          "torque": 11000
+        }
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "id": "root",
+      "body": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "left_pivot",
+      "body": "left",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "right_pivot",
+      "body": "right",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "blade",
+      "template": "v-plow@1",
+      "mounts": {
+        "carrier": "root",
+        "left": "left_pivot",
+        "right": "right_pivot"
+      }
+    },
+    {
+      "id": "l_ram",
+      "template": "pinned-cylinder@1",
+      "mounts": {
+        "base": "blade_l_rear_lug_port",
+        "rod": "blade_l_wing_lug_port"
+      },
+      "overrides": {
+        "closed_length": 0.626,
+        "stroke": 0.483,
+        "barrel_length": 0.57,
+        "rod_length": 0.602,
+        "min_overlap": 0.061,
+        "bore": 0.055,
+        "rod_diameter": 0.035,
+        "pin_diameter": 0.027,
+        "pin_length": 0.084,
+        "eye_width": 0.045,
+        "eye_diameter": 0.06,
+        "barrel_diameter": 0.072,
+        "barrel_eye_offset": 0.027,
+        "rod_eye_offset": 0.032
+      }
+    },
+    {
+      "id": "r_ram",
+      "template": "pinned-cylinder@1",
+      "mounts": {
+        "base": "blade_r_rear_lug_port",
+        "rod": "blade_r_wing_lug_port"
+      },
+      "overrides": {
+        "closed_length": 0.626,
+        "stroke": 0.483,
+        "barrel_length": 0.57,
+        "rod_length": 0.602,
+        "min_overlap": 0.061,
+        "bore": 0.055,
+        "rod_diameter": 0.035,
+        "pin_diameter": 0.027,
+        "pin_length": 0.084,
+        "eye_width": 0.045,
+        "eye_diameter": 0.06,
+        "barrel_diameter": 0.072,
+        "barrel_eye_offset": 0.027,
+        "rod_eye_offset": 0.032
+      }
+    }
+  ]
+}

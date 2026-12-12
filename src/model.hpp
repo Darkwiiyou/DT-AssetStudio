@@ -1,0 +1,398 @@
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <nlohmann/json.hpp>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <windows.h>
+namespace studio {
+using J = nlohmann::json;
+namespace fs = std::filesystem;
+using V = std::array<double, 3>;
+using Q = std::array<double, 4>;
+using RGB = std::array<int, 3>;
+inline const std::map<std::string, RGB> palette = {
+    {"industrial_yellow", {224, 158, 26}},
+    {"graphite", {56, 61, 65}},
+    {"track_steel", {77, 81, 82}},
+    {"timber", {146, 106, 67}},
+    {"rubber", {40, 43, 42}},
+    {"feeder_green", {67, 113, 71}},
+    {"glass_blue", {94, 128, 139}},
+    {"cab_navy", {34, 47, 69}},
+    {"primer_red", {145, 65, 49}},
+    {"worn_edge", {157, 158, 150}}};
+inline void require(bool ok, const std::string &reason) {
+  if (!ok)
+    throw std::runtime_error(reason);
+}
+inline fs::path liveInbox() {
+  auto base = _wgetenv(L"LOCALAPPDATA");
+  if (!base || !*base) base = _wgetenv(L"APPDATA");
+  auto dir = (base && *base ? fs::path(base) : fs::temp_directory_path()) / L"DirtyTools";
+  fs::create_directories(dir);
+  return dir / L"asset-live.json";
+}
+inline V add(V a, V b) { return {a[0] + b[0], a[1] + b[1], a[2] + b[2]}; }
+inline V sub(V a, V b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
+inline V scale(V a, double k) { return {a[0] * k, a[1] * k, a[2] * k}; }
+inline double dot(V a, V b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+inline V cross(V a, V b) {
+  return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]};
+}
+inline Q mul(Q a, Q b) {
+  V u{a[0], a[1], a[2]}, v{b[0], b[1], b[2]};
+  auto t = add(add(scale(u, b[3]), scale(v, a[3])), cross(u, v));
+  return {t[0], t[1], t[2], a[3] * b[3] - dot(u, v)};
+}
+inline V rotate(Q q, V v) {
+  Q p = mul(mul(q, {v[0], v[1], v[2], 0}), {-q[0], -q[1], -q[2], q[3]});
+  return {p[0], p[1], p[2]};
+}
+inline Q orientation(V deg) {
+  Q q{0, 0, 0, 1};
+  for (int i = 0; i < 3; i++) {
+    double a = deg[i] * 0.008726646259971648;
+    Q axis{0, 0, 0, cos(a)};
+    axis[i] = sin(a);
+    q = mul(axis, q);
+  }
+  return q;
+}
+inline V vec(const J &j) {
+  require(j.is_array() && j.size() == 3, "Expected three coordinates");
+  for (const auto &x : j)
+    require(x.is_number(), "Coordinate must be numeric");
+  V v = j.get<V>();
+  for (double x : v)
+    require(std::isfinite(x) && fabs(x) <= 10000, "Coordinate exceeds range");
+  return v;
+}
+inline bool id(const std::string &s) {
+  static const std::set<std::string> reserved = {
+      "con",  "prn",  "aux",  "nul",  "com1", "com2", "com3", "com4",
+      "com5", "com6", "com7", "com8", "com9", "lpt1", "lpt2", "lpt3",
+      "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"};
+  return !reserved.count(s) && !s.empty() && s.size() <= 31 &&
+         std::all_of(s.begin(), s.end(), [](unsigned char c) {
+           return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+         });
+}
+inline J part(std::string name = "body") {
+  return {{"id", name},
+          {"shape", "box"},
+          {"position", V{0, 0, 0}},
+          {"rotation", V{0, 0, 0}},
+          {"size", V{1, 1, 1}},
+          {"material", "industrial_yellow"},
+          {"collision", true}};
+}
+inline J blank() {
+  return {{"format", "dirtytools.asset/1"},
+          {"id", "untitled"},
+          {"parts", J::array({part()})}};
+}
+struct Pose {
+  V p{};
+  Q q{0, 0, 0, 1};
+};
+struct Face {
+  V a, b, c, n;
+  RGB color;
+  int owner;
+};
+struct Model {
+  std::vector<Face> faces;
+  std::vector<Pose> poses;
+  J boxes = J::array();
+  J fit = J::array();
+};
+// Fits a part's posed collision boxes against that part's posed vertices.
+// Each emitted box reports under (the fraction of the part's posed vertices
+// outside that box), over (the furthest box corner to the nearest posed
+// vertex, in metres) and volume (the box volume over the posed-vertex
+// bounding-box volume). The part aggregate judges the union of the part's
+// boxes: GOOD while under <= .05 and the worst corner distance is <= .35 of
+// the bounding-box diagonal, ROUGH while under <= .20 and it is <= .60,
+// otherwise BAD. A per-box verdict uses only its own corner distance on the
+// same .35/.60 bounds; in a fitted multi-box part each box is expected to
+// leave the other boxes' vertices outside, so per-box under is informational
+// there. volume is informational too: sparse parts and deliberately small
+// fitted proxies give legitimate ratios far from 1.
+inline J boxFit(const std::string &name, const std::vector<V> &verts,
+                const std::vector<J> &boxes) {
+  require(!verts.empty() && !boxes.empty(), "Cannot fit empty geometry");
+  V lo = verts[0], hi = verts[0];
+  for (auto &v : verts)
+    for (int i = 0; i < 3; i++) {
+      lo[i] = std::min(lo[i], v[i]);
+      hi[i] = std::max(hi[i], v[i]);
+    }
+  V extent = sub(hi, lo);
+  double diag = std::max(sqrt(dot(extent, extent)), 1e-9);
+  double bulk = extent[0] * extent[1] * extent[2];
+  J detail = J::array();
+  std::vector<char> covered(verts.size(), 0);
+  double worst = 0, total = 0;
+  for (auto &box : boxes) {
+    auto center = box.at("center").get<V>();
+    auto half = box.at("half").get<V>();
+    Q rot = box.at("rot").get<Q>();
+    Q inv{-rot[0], -rot[1], -rot[2], rot[3]};
+    double vol = 8 * half[0] * half[1] * half[2], over = 0;
+    int outside = 0;
+    for (size_t i = 0; i < verts.size(); i++) {
+      V local = rotate(inv, sub(verts[i], center));
+      bool inside = true;
+      for (int k = 0; k < 3; k++)
+        if (fabs(local[k]) > half[k] + 1e-9) inside = false;
+      if (inside) covered[i] = 1;
+      else outside++;
+    }
+    total += vol;
+    for (int mask = 0; mask < 8; mask++) {
+      V corner;
+      for (int k = 0; k < 3; k++)
+        corner[k] = mask & (1 << k) ? half[k] : -half[k];
+      corner = add(center, rotate(rot, corner));
+      double nearest = 1e18;
+      for (auto &v : verts) {
+        V d = sub(corner, v);
+        nearest = std::min(nearest, dot(d, d));
+      }
+      over = std::max(over, sqrt(nearest));
+    }
+    double span = over / diag;
+    detail.push_back({{"under", double(outside) / verts.size()},
+                      {"over", over},
+                      {"volume", bulk > 0 ? vol / bulk : 0},
+                      {"verdict", span <= .35 ? "GOOD" : span <= .60 ? "ROUGH" : "BAD"}});
+    worst = std::max(worst, over);
+  }
+  int missed = 0;
+  for (char c : covered)
+    if (!c) missed++;
+  double under = double(missed) / verts.size(), span = worst / diag;
+  return {{"part", name},
+          {"boxes", detail},
+          {"under", under},
+          {"over", worst},
+          {"volume", bulk > 0 ? total / bulk : 0},
+          {"verdict", under <= .05 && span <= .35 ? "GOOD"
+                       : under <= .20 && span <= .60 ? "ROUGH" : "BAD"}};
+}
+inline Model compile(const J &doc, bool desktopInspection = false) {
+  const bool assembly = doc.value("inspection_scene", false);
+  require(!assembly || desktopInspection, "Open an individual asset to export or publish");
+  require(doc.at("format") == "dirtytools.asset/1" &&
+              id(doc.at("id").get<std::string>()),
+          "Invalid format or asset ID");
+  auto &parts = doc.at("parts");
+  require(parts.is_array() && !parts.empty() && parts.size() <= (assembly ? 1536 : 768),
+          assembly ? "Inspection scene exceeds 1536 parts" : "Use 1 to 768 parts");
+  Model out;
+  std::map<std::string, Pose> known;
+  for (int index = 0; index < int(parts.size()); ++index) {
+    auto &p = parts.at(index);
+    auto name = p.at("id").get<std::string>();
+    require(id(name) && !known.count(name),
+            "Invalid or duplicate part ID: " + name);
+    Pose pose{vec(p.at("position")), orientation(vec(p.at("rotation")))};
+    auto parent = p.value("parent", std::string());
+    if (!parent.empty()) {
+      require(known.count(parent) > 0, "Parent must precede child: " + name);
+      auto base = known.at(parent);
+      pose = {add(base.p, rotate(base.q, pose.p)), mul(base.q, pose.q)};
+    }
+    known[name] = pose;
+    out.poses.push_back(pose);
+    V s = vec(p.at("size"));
+    for (auto x : s)
+      require(x >= .001 && x <= 100, "Size must be 0.001 to 100 m");
+    auto mat = p.at("material").get<std::string>();
+    require(palette.count(mat) > 0, "Unknown material: " + mat);
+    auto color = palette.at(mat);
+    auto world = [&](V a) {
+      for (int i = 0; i < 3; i++)
+        a[i] *= s[i];
+      return add(pose.p, rotate(pose.q, a));
+    };
+    std::vector<V> posed; // this part's posed corners, for the fit report
+    auto tri = [&](V a, V b, V c) {
+      a = world(a);
+      b = world(b);
+      c = world(c);
+      auto n = cross(sub(b, a), sub(c, a));
+      double length = sqrt(dot(n, n));
+      require(length > 1e-12, "Degenerate triangle in " + name);
+      require(out.faces.size() < (assembly ? 65536 : 32768), "Triangle budget exceeded");
+      posed.push_back(a);
+      posed.push_back(b);
+      posed.push_back(c);
+      out.faces.push_back({a, b, c, scale(n, 1 / length), color, index});
+    };
+    auto quad = [&](V a, V b, V c, V d) {
+      tri(a, b, c);
+      tri(a, c, d);
+    };
+    auto kind = p.at("shape").get<std::string>();
+    if (kind == "box" || kind == "wedge") {
+      V a{-.5, -.5, -.5}, b{.5, -.5, -.5}, c{.5, -.5, .5}, d{-.5, -.5, .5},
+          e{-.5, .5, -.5}, f{.5, .5, -.5}, g{.5, .5, .5}, h{-.5, .5, .5};
+      quad(a, b, c, d);
+      quad(a, e, f, b);
+      if (kind == "box") {
+        quad(e, h, g, f);
+        quad(d, c, g, h);
+        quad(a, d, h, e);
+        quad(b, f, g, c);
+      } else {
+        quad(e, d, c, f);
+        tri(a, d, e);
+        tri(b, f, c);
+      }
+    } else if (kind == "cylinder") {
+      require(!p.contains("segments") || p["segments"].is_number_integer(),
+              "Cylinder segments must be an integer");
+      int seg = p.value("segments", 12);
+      require(seg >= 3 && seg <= 64, "Cylinder needs 3 to 64 segments");
+      for (int i = 0; i < seg; i++) {
+        double a = i * 6.283185307179586 / seg,
+               b = (i + 1) * 6.283185307179586 / seg;
+        V l{cos(a) * .5, -.5, sin(a) * .5}, r{cos(b) * .5, -.5, sin(b) * .5},
+            u = l, v = r;
+        u[1] = v[1] = .5;
+        quad(l, u, v, r);
+        tri({0, .5, 0}, v, u);
+        tri({0, -.5, 0}, l, r);
+      }
+    } else if (kind == "mesh") {
+      auto &vs = p.at("vertices");
+      auto &ts = p.at("triangles");
+      require(vs.is_array() && vs.size() >= 3 && vs.size() <= 2048 &&
+                  ts.is_array() && !ts.empty() && ts.size() <= 4096,
+              "Invalid custom mesh count");
+      std::vector<V> verts;
+      for (auto &j : vs) {
+        auto v = vec(j);
+        for (auto x : v)
+          require(fabs(x) <= .5,
+                  "Custom mesh coordinates must lie within +/-0.5");
+        verts.push_back(v);
+      }
+      for (auto &t : ts) {
+        require(t.is_array() && t.size() == 3, "Expected triangle triplet");
+        for (auto &i : t)
+          require(i.is_number_integer() && i.get<long long>() >= 0 &&
+                      i.get<long long>() < (long long)verts.size(),
+                  "Invalid triangle index");
+        tri(verts[t[0].get<int>()], verts[t[1].get<int>()],
+            verts[t[2].get<int>()]);
+      }
+    } else
+      throw std::runtime_error("Unknown shape: " + kind);
+    size_t boxStart = out.boxes.size();
+    if (p.contains("collision_boxes")) {
+      const auto &boxes = p.at("collision_boxes");
+      require(boxes.is_array() && !boxes.empty() && boxes.size() <= 256,
+              "Use 1 to 256 local collision boxes in " + name);
+      for (const auto &box : boxes) {
+        auto center = vec(box.at("center")), half = vec(box.at("half"));
+        for (double h : half)
+          require(h > 0 && h <= 100, "Invalid collision half extent in " + name);
+        Q rotation{0, 0, 0, 1};
+        if (box.contains("rot")) {
+          const auto &values = box.at("rot");
+          require(values.is_array() && values.size() == 4,
+                  "Expected XYZW collision rotation in " + name);
+          rotation = values.get<Q>();
+          double norm = 0;
+          for (double v : rotation) norm += v * v;
+          require(std::isfinite(norm) && fabs(norm - 1) < .001,
+                  "Collision rotation must be a unit quaternion in " + name);
+          for (double &v : rotation) v /= sqrt(norm);
+        }
+        if (p.value("collision", true))
+          out.boxes.push_back({{"part", name}, {"center", add(pose.p, rotate(pose.q, center))},
+                               {"half", half}, {"rot", mul(pose.q, rotation)}});
+      }
+    } else if (p.value("collision", true)) {
+      out.boxes.push_back({{"part", name}, {"center", pose.p},
+                           {"half", scale(s, .5)}, {"rot", pose.q}});
+    }
+    if (out.boxes.size() > boxStart) {
+      std::vector<J> emitted(out.boxes.begin() + boxStart, out.boxes.end());
+      out.fit.push_back(boxFit(name, posed, emitted));
+    }
+  }
+  return out;
+}
+inline std::string read(const fs::path &p) {
+  require(fs::file_size(p) <= 4 * 1024 * 1024, "Project exceeds 4 MiB");
+  std::ifstream f(p, std::ios::binary);
+  require(bool(f), "Cannot open project");
+  return {std::istreambuf_iterator<char>(f), {}};
+}
+inline void atomic(const fs::path &p, const std::string &b) {
+  auto t = p;
+  t += L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
+  {
+    std::ofstream f(t, std::ios::binary | std::ios::trunc);
+    f.write(b.data(), b.size());
+    f.close();
+    require(bool(f), "Write failed");
+  }
+  if (!MoveFileExW(t.c_str(), p.c_str(),
+                   MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+    DeleteFileW(t.c_str());
+    throw std::runtime_error("File replacement failed");
+  }
+}
+inline std::string digm(const Model &m, const std::string &id) {
+  std::string data = "DIGM";
+  auto put = [&](auto v) {
+    data.append(reinterpret_cast<const char *>(&v), sizeof(v));
+  };
+  uint32_t n = uint32_t(m.faces.size() * 3);
+  for (uint32_t v : {2u, 1u, 1u, n, n})
+    put(v);
+  char name[32]{};
+  memcpy(name, id.data(), id.size());
+  data.append(name, 32);
+  put(int32_t(-1));
+  for (float v : {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f})
+    put(v);
+  for (uint32_t v : {0u, 10u, 0u, n, 0u})
+    put(v);
+  for (auto &f : m.faces)
+    for (auto &v : {f.a, f.b, f.c}) {
+      for (double a : v)
+        put(float(a));
+      for (double a : f.n)
+        put(float(a));
+      for (int c : f.color)
+        put(uint8_t(c));
+      put(uint8_t(255));
+    }
+  for (uint32_t i = 0; i < n; i++)
+    put(i);
+  return data;
+}
+inline void exportTo(const J &doc, const fs::path &dir) {
+  auto m = compile(doc);
+  auto id = doc.at("id").get<std::string>();
+  fs::create_directories(dir);
+  atomic(dir / (id + ".mesh"), digm(m, id));
+  atomic(dir / (id + ".collision.json"), m.boxes.dump(2));
+}
+} // namespace studio

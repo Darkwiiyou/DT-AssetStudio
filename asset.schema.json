@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dirt Town asset",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "parts"
+  ],
+  "allOf": [{
+    "if": { "properties": { "inspection_scene": { "const": true } }, "required": ["inspection_scene"] },
+    "then": { "properties": { "parts": { "maxItems": 1536 } } },
+    "else": { "properties": { "parts": { "maxItems": 768 } } }
+  }],
+  "properties": {
+    "inspection_scene": { "type": "boolean", "description": "Desktop-only multi-asset inspection document." },
+    "format": {
+      "const": "dirtytools.asset/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,31}$"
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "shape",
+          "position",
+          "rotation",
+          "size",
+          "material"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,31}$"
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,31}$"
+          },
+          "position": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            }
+          },
+          "rotation": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            }
+          },
+          "size": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 100
+            }
+          },
+          "shape": {
+            "enum": [
+              "box",
+              "cylinder",
+              "wedge",
+              "mesh"
+            ]
+          },
+          "segments": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 64
+          },
+          "material": {
+            "enum": [
+              "industrial_yellow",
+              "graphite",
+              "track_steel",
+              "rubber",
+              "glass_blue",
+              "cab_navy",
+              "timber",
+              "worn_edge",
+              "feeder_green",
+              "primer_red"
+            ]
+          },
+          "collision": {
+            "type": "boolean"
+          },
+          "collision_boxes": {
+            "description": "Replaces the part bounding box with fitted local boxes, measured in metres from the part origin. rot is a local unit quaternion in XYZW order.",
+            "type": "array", "minItems": 1, "maxItems": 256,
+            "items": {
+              "type": "object", "required": ["center", "half"], "additionalProperties": false,
+              "properties": {
+                "center": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -10000, "maximum": 10000 } },
+                "half": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 } },
+                "rot": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": -1, "maximum": 1 } }
+              }
+            }
+          },
+          "vertices": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 2048,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": -0.5,
+                "maximum": 0.5
+              }
+            }
+          },
+          "triangles": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4096,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2047
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "mesh"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "vertices",
+                "triangles"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

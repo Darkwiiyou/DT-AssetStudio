@@ -1,0 +1,86 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "scarifier_demo",
+  "name": "Toolbar scarifier / ripper",
+  "reference": {
+    "url": "https://www.landpride.com/ari/attach/lp/public/manuals/303-082m.pdf",
+    "scope": "Land Pride BB2560 reference width, shank count and spring steel dimensions. Custom toolbar linkage, tip shape and mass are design assumptions."
+  },
+  "bodies": [
+    {
+      "id": "carrier",
+      "mass": 105,
+      "position": [
+        0,
+        0.41,
+        0
+      ]
+    },
+    {
+      "id": "beam",
+      "mass": 106,
+      "parent": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": {
+        "kind": "hinge",
+        "control": "beam_ctl",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 40,
+        "ram": {
+          "lever": "script",
+          "rate_deg": 18,
+          "torque": 11000
+        }
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "id": "root",
+      "body": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "beam_pivot",
+      "body": "beam",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "rake",
+      "template": "scarifier@1",
+      "mounts": {
+        "carrier": "root",
+        "beam": "beam_pivot"
+      }
+    }
+  ]
+}

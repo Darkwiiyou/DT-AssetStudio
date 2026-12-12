@@ -1,0 +1,64 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "hitch_bench",
+  "bodies": [
+    {
+      "id": "main"
+    },
+    {
+      "id": "trailer",
+      "parent": "main",
+      "motion": {
+        "kind": "hinge",
+        "control": "steer",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "min": -30,
+        "max": 30
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "id": "fork",
+      "body": "main",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "eye",
+      "body": "trailer",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "rig",
+      "template": "hitch@1",
+      "mounts": {
+        "mount": "fork",
+        "mate": "eye"
+      }
+    }
+  ]
+}

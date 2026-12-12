@@ -1,0 +1,77 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "cab_access",
+  "name": "Cab access from ground rung to grated landing",
+  "bodies": [
+    {
+      "id": "cab"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "wall",
+      "body": "cab",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "grip_mount",
+      "body": "cab",
+      "position": [
+        0.35,
+        1.22,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "panel",
+      "body": "cab",
+      "shape": "box",
+      "size": [
+        1,
+        1.92,
+        0.09
+      ],
+      "position": [
+        0,
+        0.96,
+        -0.045
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "material": "cab_navy",
+      "collision": true
+    }
+  ],
+  "instances": [
+    {
+      "id": "steps",
+      "template": "access-ladder@1",
+      "mounts": {
+        "wall_base": "wall"
+      }
+    },
+    {
+      "id": "deck",
+      "template": "grated-platform@1",
+      "mounts": {
+        "wall": "steps_deck_mount"
+      }
+    },
+    {
+      "id": "handle",
+      "template": "grab-rail@1",
+      "mounts": {
+        "lower_pad": "grip_mount"
+      }
+    }
+  ]
+}

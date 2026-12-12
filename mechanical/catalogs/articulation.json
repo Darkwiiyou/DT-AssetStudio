@@ -1,0 +1,344 @@
+{
+  "knuckle-hinge@1": {
+    "kind": "knuckle-hinge",
+    "revision": 1,
+    "family": "Articulation",
+    "title": "Hinge with three knuckles",
+    "description": "Two outer frame knuckles capture a working center knuckle on a single retained pin.",
+    "example": "examples/articulation-knuckle-hinge.assembly.json",
+    "mounts": [
+      "frame",
+      "leaf"
+    ],
+    "mount_roles": {
+      "frame": "Axis in the stationary pair of knuckles",
+      "leaf": "Axis in the rotating center knuckle"
+    },
+    "defaults": {
+      "pin_diameter": 0.04,
+      "bore_diameter": 0.0415,
+      "barrel_diameter": 0.084,
+      "outer_length": 0.064,
+      "center_length": 0.115,
+      "end_clearance": 0.003,
+      "leaf_thickness": 0.022,
+      "leaf_reach": 0.19,
+      "retainer_width": 0.007,
+      "pin_length": 0.266,
+      "travel_limit_deg": 135
+    },
+    "parameters": {
+      "pin_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "bore_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "barrel_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "outer_length": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "center_length": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "end_clearance": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "leaf_thickness": {
+        "type": "number",
+        "minimum": 0.02,
+        "unit": "m"
+      },
+      "leaf_reach": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "retainer_width": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "pin_length": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "travel_limit_deg": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "deg"
+      }
+    }
+  },
+  "actuator-clevis@1": {
+    "kind": "actuator-clevis",
+    "revision": 1,
+    "family": "Articulation",
+    "title": "Hydraulic clevis mount",
+    "description": "Pinned hydraulic actuation point. Two bored chassis ears and their welded webs capture the cylinder eye and pin.",
+    "example": "examples/articulation-actuator-clevis.assembly.json",
+    "mounts": [
+      "mount",
+      "eye"
+    ],
+    "mount_roles": {
+      "mount": "Frame pivot center; radial +Z points out of the open jaws",
+      "eye": "Actuator eye center at the same world point"
+    },
+    "defaults": {
+      "pin_diameter": 0.055,
+      "bore_diameter": 0.057,
+      "ear_thickness": 0.022,
+      "jaw_opening": 0.086,
+      "ear_diameter": 0.135,
+      "eye_diameter": 0.13,
+      "eye_width": 0.08,
+      "backplate_distance": 0.16,
+      "foot_thickness": 0.02,
+      "pin_length": 0.14
+    },
+    "parameters": {
+      "pin_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "bore_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "ear_thickness": {
+        "type": "number",
+        "minimum": 0.02,
+        "unit": "m"
+      },
+      "jaw_opening": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "ear_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "eye_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "eye_width": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "backplate_distance": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "foot_thickness": {
+        "type": "number",
+        "minimum": 0.02,
+        "unit": "m"
+      },
+      "pin_length": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      }
+    }
+  },
+  "grooved-sheave@1": {
+    "kind": "grooved-sheave",
+    "revision": 1,
+    "family": "Articulation",
+    "title": "Open grooved pulley block",
+    "description": "A six-spoke wheel runs between two stationary bearing cheeks. Two ports identify the nominal rope tangencies.",
+    "example": "examples/articulation-grooved-sheave.assembly.json",
+    "mounts": [
+      "block",
+      "wheel"
+    ],
+    "mount_roles": {
+      "block": "Bearing center, radial +Z points away from the heel",
+      "wheel": "Wheel pivot on a separate rotating body"
+    },
+    "defaults": {
+      "pitch_radius": 0.21,
+      "flange_height": 0.008,
+      "face_width": 0.044,
+      "rope_diameter": 0.014,
+      "rim_depth": 0.032,
+      "shaft_diameter": 0.043,
+      "bearing_bore": 0.0445,
+      "hub_diameter": 0.098,
+      "side_clearance": 0.004,
+      "cheek_thickness": 0.022,
+      "spoke_width": 0.018,
+      "block_clearance": 0.022
+    },
+    "parameters": {
+      "pitch_radius": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "flange_height": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "face_width": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "rope_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "rim_depth": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "shaft_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "bearing_bore": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "hub_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "side_clearance": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "cheek_thickness": {
+        "type": "number",
+        "minimum": 0.02,
+        "unit": "m"
+      },
+      "spoke_width": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "block_clearance": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      }
+    }
+  },
+  "two-pulley-belt@1": {
+    "kind": "two-pulley-belt",
+    "revision": 1,
+    "family": "Articulation",
+    "title": "Open belt with two pulleys",
+    "description": "A closed belt passes over two equal-radius rollers with independent shafts, four stationary bearings and two straight spans.",
+    "example": "examples/articulation-two-pulley-belt.assembly.json",
+    "mounts": [
+      "frame",
+      "driver",
+      "idler"
+    ],
+    "mount_roles": {
+      "frame": "Fixed belt carrier",
+      "driver": "Drive pulley axis",
+      "idler": "Parallel idler pulley axis"
+    },
+    "defaults": {
+      "roller_radius": 0.16,
+      "belt_width": 0.32,
+      "belt_thickness": 0.009,
+      "face_margin": 0.018,
+      "bearing_width": 0.035,
+      "shaft_diameter": 0.048,
+      "belt_length": 2.933583983031042,
+      "length_tolerance": 0.003,
+      "phase_offset_deg": 0.0,
+      "phase_tolerance_deg": 0.5
+    },
+    "parameters": {
+      "roller_radius": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "belt_width": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "belt_thickness": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "face_margin": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "bearing_width": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "shaft_diameter": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "belt_length": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "length_tolerance": {
+        "type": "number",
+        "minimum": 1e-05,
+        "unit": "m"
+      },
+      "phase_offset_deg": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "unit": "deg"
+      },
+      "phase_tolerance_deg": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 180,
+        "unit": "deg"
+      }
+    }
+  }
+}

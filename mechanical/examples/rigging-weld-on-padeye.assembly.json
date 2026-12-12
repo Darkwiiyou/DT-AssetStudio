@@ -1,0 +1,65 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "weld_on_padeye_bench",
+  "name": "Weld-on padeye",
+  "bodies": [
+    {
+      "id": "frame"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "mount",
+      "body": "frame",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "fitting",
+      "template": "weld-on-padeye@1",
+      "mounts": {
+        "foot": "mount"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "recovery",
+      "template": "native-chain-anchor@1",
+      "mounts": {
+        "eye": "fitting_eye"
+      },
+      "overrides": {
+        "side": "rear"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "deck",
+      "body": "frame",
+      "position": [
+        0,
+        -0.014,
+        0
+      ],
+      "size": [
+        0.19,
+        0.028,
+        0.23
+      ],
+      "shape": "box",
+      "material": "graphite",
+      "collision": true
+    }
+  ]
+}

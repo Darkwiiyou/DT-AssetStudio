@@ -1,0 +1,243 @@
+{
+  "straight-plow@1": {
+    "kind": "straight-plow",
+    "revision": 1,
+    "title": "Angling trip moldboard",
+    "family": "Plows",
+    "description": "Eight replaceable face panels, wear edge, ribs, A-frame, yaw and trip pins, springs. Zero curvature produces a straight face. Spring helix follows the two seats in the pose preview; native physics needs a tuned trip return.",
+    "mounts": [
+      "carrier",
+      "turntable",
+      "blade"
+    ],
+    "mount_roles": {
+      "carrier": "Fixed hitch kingpin center; +Z toward work.",
+      "turntable": "Moving yaw hinge at the carrier kingpin.",
+      "blade": "Trip pivot in front of the turntable, local X across cutting edge."
+    },
+    "defaults": {
+      "width": 2.74,
+      "height": 0.8636,
+      "pivot_height": 0.26,
+      "edge_height": 0.1524,
+      "edge_thickness": 0.0127,
+      "plate": 0.0045,
+      "curvature": 0.12,
+      "max_yaw": 30,
+      "trip_offset": 0.36,
+      "max_trip": 40
+    },
+    "parameters": {
+      "width": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 9,
+        "unit": "m"
+      },
+      "height": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "pivot_height": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "edge_height": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "edge_thickness": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "plate": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "curvature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.5,
+        "unit": "m"
+      },
+      "max_yaw": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 85,
+        "unit": "deg"
+      },
+      "trip_offset": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "max_trip": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 85,
+        "unit": "deg"
+      }
+    },
+    "example": "examples/plows-straight-plow.assembly.json",
+    "reference": "https://westernplows.com/print_specs.php?brand=western&product=pro-plus-hd-specs"
+  },
+  "v-plow@1": {
+    "kind": "v-plow",
+    "revision": 1,
+    "title": "Independent V-plow wings",
+    "family": "Plows",
+    "description": "Two separately controlled wings, staggered center hinge sleeves, bridge guard and replaceable cutting bars. Independent left and right sockets permit vee, straight, scoop and single-wing positions.",
+    "mounts": [
+      "carrier",
+      "left",
+      "right"
+    ],
+    "mount_roles": {
+      "carrier": "Fixed central kingpin socket.",
+      "left": "Left moving wing pivot on the kingpin.",
+      "right": "Right moving wing pivot on the kingpin."
+    },
+    "defaults": {
+      "width": 2.79,
+      "height": 0.83,
+      "pivot_height": 0.26,
+      "edge_height": 0.1524,
+      "edge_thickness": 0.0127,
+      "plate": 0.0045,
+      "curvature": 0.11,
+      "max_yaw": 28,
+      "root_relief": 0.12
+    },
+    "parameters": {
+      "width": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 9,
+        "unit": "m"
+      },
+      "height": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "pivot_height": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "edge_height": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "edge_thickness": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "plate": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "curvature": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.5,
+        "unit": "m"
+      },
+      "max_yaw": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 85,
+        "unit": "deg"
+      },
+      "root_relief": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      }
+    },
+    "example": "examples/plows-v-plow.assembly.json",
+    "reference": "https://cdn.bossplow.com/content/servicecenter/documents/SnowRemovalandIceControlProductSpecs_Print-Final.pdf"
+  },
+  "scarifier@1": {
+    "kind": "scarifier",
+    "revision": 1,
+    "title": "Toolbar scarifier / ripper",
+    "family": "Plows",
+    "description": "A liftable toolbar with individually replaceable socketed shanks, transverse keeper pins and separate wear points. Width, reach, shank count and section dimensions are editable.",
+    "mounts": [
+      "carrier",
+      "beam"
+    ],
+    "mount_roles": {
+      "carrier": "Fixed transverse lift pivot, behind tractor.",
+      "beam": "Raised/lowered toolbar pivot at the carrier."
+    },
+    "defaults": {
+      "width": 1.52,
+      "reach": 0.63,
+      "shank_length": 0.457,
+      "shank_width": 0.019,
+      "shanks": 5,
+      "max_lift": 42
+    },
+    "parameters": {
+      "width": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 9,
+        "unit": "m"
+      },
+      "reach": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "shank_length": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "shank_width": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 5,
+        "unit": "m"
+      },
+      "shanks": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 12
+      },
+      "max_lift": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 85,
+        "unit": "deg"
+      }
+    },
+    "example": "examples/plows-scarifier.assembly.json",
+    "reference": "https://www.landpride.com/ari/attach/lp/public/manuals/303-082m.pdf"
+  }
+}

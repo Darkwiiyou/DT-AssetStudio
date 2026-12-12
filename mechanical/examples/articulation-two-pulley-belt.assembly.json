@@ -1,0 +1,118 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "two_pulley_belt_bench",
+  "name": "Open belt with two pulleys",
+  "bodies": [
+    {
+      "id": "frame",
+      "position": [
+        0,
+        0.6,
+        0
+      ],
+      "mass": 25
+    },
+    {
+      "id": "drive",
+      "parent": "frame",
+      "mass": 5,
+      "motion": {
+        "kind": "hinge",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 150,
+        "control": "rotation",
+        "ram": {
+          "lever": "script",
+          "rate_deg": 35,
+          "torque": 2800
+        }
+      }
+    },
+    {
+      "id": "idle",
+      "parent": "frame",
+      "mass": 5,
+      "motion": {
+        "kind": "hinge",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 150,
+        "control": "rotation",
+        "ram": {
+          "lever": "script",
+          "rate_deg": 35,
+          "torque": 2800
+        }
+      },
+      "position": [
+        0,
+        0,
+        0.95
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "id": "stationary",
+      "body": "frame",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "driver_axis",
+      "body": "drive",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "idle_axis",
+      "body": "idle",
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "unit",
+      "template": "two-pulley-belt@1",
+      "mounts": {
+        "frame": "stationary",
+        "driver": "driver_axis",
+        "idler": "idle_axis"
+      }
+    }
+  ]
+}

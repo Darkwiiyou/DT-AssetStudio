@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DirtyTools mechanical assembly",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "bodies",
+    "sockets",
+    "instances"
+  ],
+  "properties": {
+    "format": {
+      "const": "dirtytools.assembly/1"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string"
+    },
+    "bodies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "parent": {
+            "$ref": "#/$defs/id"
+          },
+          "position": {
+            "$ref": "#/$defs/vec"
+          },
+          "rotation": {
+            "$ref": "#/$defs/vec"
+          },
+          "motion": {
+            "$ref": "#/$defs/motion"
+          },
+          "mass": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "center": {
+            "$ref": "#/$defs/vec"
+          }
+        }
+      }
+    },
+    "sockets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "body"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "body": {
+            "$ref": "#/$defs/id"
+          },
+          "position": {
+            "$ref": "#/$defs/vec"
+          },
+          "rotation": {
+            "$ref": "#/$defs/vec"
+          },
+          "axis": {
+            "$ref": "#/$defs/vec"
+          }
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "body",
+          "shape",
+          "size",
+          "material"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "body": {
+            "$ref": "#/$defs/id"
+          },
+          "position": {
+            "$ref": "#/$defs/vec"
+          },
+          "rotation": {
+            "$ref": "#/$defs/vec"
+          },
+          "size": {
+            "$ref": "#/$defs/vec"
+          }
+        }
+      }
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "mounts"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "local"
+            ],
+            "not": {
+              "required": [
+                "template"
+              ]
+            }
+          },
+          {
+            "required": [
+              "template"
+            ],
+            "not": {
+              "required": [
+                "local"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "template": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*@[1-9][0-9]*$"
+          },
+          "local": {
+            "type": "object",
+            "required": [
+              "kind",
+              "revision",
+              "mounts",
+              "defaults"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "revision": {
+                "const": 1
+              },
+              "mounts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "defaults": {
+                "$ref": "#/$defs/params"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object"
+                }
+              },
+              "controls": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "mounts": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "overrides": {
+            "$ref": "#/$defs/params"
+          },
+          "part_overrides": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "material": {
+                  "type": "string"
+                },
+                "collision": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "controls": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
+    "templates": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]*@[1-9][0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/properties/instances/items/properties/local"
+      }
+    },
+    "clearances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "margin": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,31}$"
+    },
+    "vec": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "boolean",
+          "number"
+        ]
+      }
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "kind",
+        "control",
+        "axis",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slide",
+            "hinge"
+          ]
+        },
+        "control": {
+          "$ref": "#/$defs/id"
+        },
+        "axis": {
+          "$ref": "#/$defs/vec"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "ram": {
+          "type": "object",
+          "description": "Native exporter actuator calibration. lever, rate, rate_deg, force or torque use native exporter units."
+        }
+      }
+    }
+  }
+}

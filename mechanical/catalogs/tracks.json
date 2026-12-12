@@ -1,0 +1,175 @@
+{
+  "crawler-track@1": {
+    "kind": "crawler-track",
+    "revision": 1,
+    "title": "Crawler undercarriage",
+    "family": "Crawler running gear",
+    "description": "Trax 973-class, one side. Travel from 0 to 1 moves backwards or forwards about the midpoint; half-range is one loop by default.",
+    "example": "examples/tracks.assembly.json",
+    "mounts": [
+      "axle"
+    ],
+    "mount_roles": {
+      "axle": "Lateral axle along X; +Z points toward the idler, +Y points up."
+    },
+    "controls": [
+      "travel"
+    ],
+    "defaults": {
+      "axle_spacing": 2.93,
+      "pitch_radius": 0.51,
+      "shoe_count": 40,
+      "shoe_width": 0.675,
+      "roller_count": 7,
+      "carrier_count": 2,
+      "roller_radius": 0.135,
+      "carrier_radius": 0.122,
+      "idler_radius": 0.459,
+      "sprocket_teeth": 14,
+      "travel_loops": 1
+    },
+    "parameters": {
+      "axle_spacing": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "pitch_radius": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "shoe_count": {
+        "type": "integer",
+        "minimum": 12,
+        "maximum": 120
+      },
+      "shoe_width": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "roller_count": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 14
+      },
+      "carrier_count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 8
+      },
+      "roller_radius": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "carrier_radius": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "idler_radius": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "sprocket_teeth": {
+        "type": "integer",
+        "minimum": 8,
+        "maximum": 32
+      },
+      "travel_loops": {
+        "type": "number",
+        "minimum": 0.001
+      }
+    }
+  },
+  "track-shoe@1": {
+    "kind": "track-shoe",
+    "revision": 1,
+    "title": "Double-grouser track shoe",
+    "family": "Crawler running gear",
+    "description": "Rigid double-grouser pad with paired chain links and transverse bushing; origin at mid-pitch.",
+    "example": "examples/tracks-shoe.assembly.json",
+    "mounts": [
+      "pad"
+    ],
+    "mount_roles": {
+      "pad": "Lateral axle along X; +Z points toward the idler, +Y points up."
+    },
+    "defaults": {
+      "pitch": 0.22661,
+      "width": 0.675,
+      "pad_thickness": 0.036,
+      "grouser_height": 0.042
+    },
+    "parameters": {
+      "pitch": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "width": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "pad_thickness": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "grouser_height": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      }
+    }
+  },
+  "track-roller@1": {
+    "kind": "track-roller",
+    "revision": 1,
+    "title": "Flanged track roller",
+    "family": "Crawler running gear",
+    "description": "Double-flange wheel with bored hub, axle shoulders and rotating face detail.",
+    "example": "examples/tracks-roller.assembly.json",
+    "mounts": [
+      "axle"
+    ],
+    "mount_roles": {
+      "axle": "Lateral axle along X; +Z points toward the idler, +Y points up."
+    },
+    "controls": [
+      "travel"
+    ],
+    "defaults": {
+      "radius": 0.175,
+      "width": 0.294,
+      "bore_radius": 0.04,
+      "travel_m": 1
+    },
+    "parameters": {
+      "radius": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "width": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "bore_radius": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      },
+      "travel_m": {
+        "type": "number",
+        "unit": "m",
+        "minimum": 0.001
+      }
+    }
+  }
+}

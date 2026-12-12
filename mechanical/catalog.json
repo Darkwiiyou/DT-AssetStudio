@@ -1,0 +1,336 @@
+{
+  "pinned-cylinder@1": {
+    "kind": "pinned-cylinder",
+    "revision": 1,
+    "mounts": [
+      "base",
+      "rod"
+    ],
+    "defaults": {
+      "closed_length": 1,
+      "stroke": 0.4,
+      "barrel_length": 0.85,
+      "rod_length": 0.7,
+      "min_overlap": 0.1,
+      "bore": 0.13,
+      "rod_diameter": 0.065,
+      "pin_diameter": 0.055,
+      "pin_length": 0.14,
+      "eye_width": 0.08,
+      "eye_diameter": 0.13,
+      "barrel_diameter": 0.1534,
+      "barrel_eye_offset": 0.06,
+      "rod_eye_offset": 0.054,
+      "gland_length": 0.032,
+      "gland_diameter": 0.166,
+      "max_eye_skew": 8
+    },
+    "family": "Hydraulics",
+    "title": "Pinned hydraulic cylinder",
+    "description": "Rigid barrel, piston, gland and bushed eyes. Check stroke and engagement while the mount bodies move.",
+    "mount_roles": {
+      "base": "Base eye pin center; X along pin by default",
+      "rod": "Rod eye pin center; X along pin by default"
+    },
+    "example": "examples/pinned-cylinder.assembly.json",
+    "parameters": {
+      "closed_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "stroke": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "barrel_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "rod_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "min_overlap": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "bore": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "rod_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "pin_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "pin_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "eye_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "eye_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "barrel_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "barrel_eye_offset": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "rod_eye_offset": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "gland_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "gland_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "max_eye_skew": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "deg"
+      }
+    }
+  },
+  "hitch@1": {
+    "kind": "hitch",
+    "revision": 1,
+    "mounts": [
+      "mount",
+      "mate"
+    ],
+    "defaults": {
+      "max_yaw": 35,
+      "max_pitch": 15,
+      "pin_diameter": 0.065,
+      "eye_outer_diameter": 0.18,
+      "eye_thickness": 0.055,
+      "clearance": 0.012,
+      "tolerance": 0.006
+    },
+    "family": "Hitches",
+    "title": "Drawbar and push hitch",
+    "description": "Fork, eye and pin with articulation and eye clearance checks.",
+    "mount_roles": {
+      "mount": "Fork and pin center, +Y along pin",
+      "mate": "Mating eye center, +Y along pin"
+    },
+    "example": "examples/hitch.assembly.json",
+    "parameters": {
+      "max_yaw": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "deg"
+      },
+      "max_pitch": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "deg"
+      },
+      "pin_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "eye_outer_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "eye_thickness": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "clearance": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      }
+    }
+  },
+  "drum-carrier@1": {
+    "kind": "drum-carrier",
+    "revision": 1,
+    "mounts": [
+      "carrier"
+    ],
+    "defaults": {
+      "width": 6.12,
+      "outer_width": 2.16,
+      "center_width": 1.92,
+      "radius": 0.5,
+      "stagger": 1.22,
+      "max_wheel_width": 2
+    },
+    "family": "Compaction",
+    "title": "Staggered compaction drums",
+    "description": "Staggered outer and center drums with carrier arms. Verify width coverage and inspect game contact segment recommendations.",
+    "mount_roles": {
+      "carrier": "Carrier origin at the outer-drum axle height, +X along the axles"
+    },
+    "example": "examples/drum-carrier.assembly.json",
+    "parameters": {
+      "width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "outer_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "center_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "radius": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "stagger": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "max_wheel_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      }
+    }
+  },
+  "hopper-conveyor@1": {
+    "kind": "hopper-conveyor",
+    "revision": 1,
+    "mounts": [
+      "hopper",
+      "gate",
+      "discharge",
+      "receiver"
+    ],
+    "defaults": {
+      "width": 2.8,
+      "length": 3,
+      "height": 1.5,
+      "slope_height": 0.65,
+      "outlet_width": 0.8,
+      "belt_width": 1.1,
+      "receiver_width": 1.4,
+      "receiver_length": 1.8,
+      "max_drop": 1.4,
+      "max_incline": 30,
+      "bulk_density": 2400,
+      "fill_fraction": 0.9
+    },
+    "family": "Material handling",
+    "title": "Metered hopper and conveyor",
+    "description": "Sloped hopper, gate, floor belt and delivery belt. Measure usable payload, outlet alignment and delivery into a second body.",
+    "mount_roles": {
+      "hopper": "Center of hopper floor, +Z toward outlet",
+      "gate": "Lower edge of gate at forward throat",
+      "discharge": "Discharge lip at belt head",
+      "receiver": "Center of receiving opening, +Y upward"
+    },
+    "example": "examples/hopper-conveyor.assembly.json",
+    "parameters": {
+      "width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "height": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "slope_height": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "outlet_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "belt_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "receiver_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "receiver_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "max_drop": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "max_incline": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "deg"
+      },
+      "bulk_density": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "kg/m3"
+      },
+      "fill_fraction": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "fraction"
+      }
+    }
+  }
+}

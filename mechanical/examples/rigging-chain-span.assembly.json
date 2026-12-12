@@ -1,0 +1,143 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "chain_span_bench",
+  "name": "Suspended chain span",
+  "bodies": [
+    {
+      "id": "frame"
+    },
+    {
+      "id": "slider",
+      "parent": "frame",
+      "position": [
+        0,
+        0,
+        1.18
+      ],
+      "motion": {
+        "kind": "slide",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "control": "pull",
+        "min": 0,
+        "max": 0.055
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "id": "deck_a",
+      "body": "frame",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deck_b",
+      "body": "slider",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "chain",
+      "template": "chain-span@1",
+      "mounts": {
+        "start": "link_a_crown",
+        "end": "link_b_crown"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "link_a",
+      "template": "bow-shackle@1",
+      "mounts": {
+        "pin": "lug_a_eye"
+      },
+      "overrides": {
+        "installed_angle": 95
+      }
+    },
+    {
+      "id": "lug_a",
+      "template": "weld-on-padeye@1",
+      "mounts": {
+        "foot": "deck_a"
+      },
+      "overrides": {}
+    },
+    {
+      "id": "link_b",
+      "template": "bow-shackle@1",
+      "mounts": {
+        "pin": "lug_b_eye"
+      },
+      "overrides": {
+        "installed_angle": -95
+      }
+    },
+    {
+      "id": "lug_b",
+      "template": "weld-on-padeye@1",
+      "mounts": {
+        "foot": "deck_b"
+      },
+      "overrides": {}
+    }
+  ],
+  "parts": [
+    {
+      "id": "base_a",
+      "body": "frame",
+      "position": [
+        0,
+        -0.02,
+        0
+      ],
+      "size": [
+        0.24,
+        0.04,
+        0.24
+      ],
+      "shape": "box",
+      "material": "graphite",
+      "collision": true
+    },
+    {
+      "id": "base_b",
+      "body": "slider",
+      "position": [
+        0,
+        -0.02,
+        0
+      ],
+      "size": [
+        0.24,
+        0.04,
+        0.24
+      ],
+      "shape": "box",
+      "material": "graphite",
+      "collision": true
+    }
+  ]
+}

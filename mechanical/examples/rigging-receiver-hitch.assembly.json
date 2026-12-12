@@ -1,0 +1,56 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "receiver_hitch_bench",
+  "name": "Square receiver and pinned drawbar",
+  "bodies": [
+    {
+      "id": "frame"
+    },
+    {
+      "id": "drawbar_body",
+      "parent": "frame"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "mount",
+      "body": "frame",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "insert_datum",
+      "body": "drawbar_body",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "fitting",
+      "template": "receiver-hitch@1",
+      "mounts": {
+        "mouth": "mount",
+        "shank": "insert_datum"
+      },
+      "overrides": {}
+    }
+  ],
+  "parts": []
+}

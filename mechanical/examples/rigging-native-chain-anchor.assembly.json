@@ -1,0 +1,160 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "native_chain_eyes",
+  "name": "Player chain anchors on a fixed lug and folding ring",
+  "bodies": [
+    {
+      "id": "frame",
+      "mass": 120
+    },
+    {
+      "id": "ring_body",
+      "parent": "frame",
+      "motion": {
+        "kind": "hinge",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "control": "fold",
+        "min": 0,
+        "max": 85
+      },
+      "mass": 7.0,
+      "position": [
+        0,
+        0.0095,
+        -0.65
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "id": "pivot",
+      "body": "frame",
+      "position": [
+        0,
+        0.0095,
+        -0.65
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rotor",
+      "body": "ring_body",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "weld",
+      "body": "frame",
+      "position": [
+        0,
+        -0.025,
+        0.65
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "fixed_eye",
+      "template": "native-chain-anchor@1",
+      "mounts": {
+        "eye": "lug_eye"
+      },
+      "overrides": {
+        "side": "front"
+      }
+    },
+    {
+      "id": "swing_eye",
+      "template": "native-chain-anchor@1",
+      "mounts": {
+        "eye": "tie_crown"
+      },
+      "overrides": {
+        "side": "rear"
+      }
+    },
+    {
+      "id": "tie",
+      "template": "folding-d-ring@1",
+      "mounts": {
+        "bracket": "pivot",
+        "swing": "rotor"
+      },
+      "overrides": {
+        "bar_diameter": 0.038,
+        "ring_width": 0.2,
+        "ring_height": 0.23,
+        "strap_width": 0.068
+      }
+    },
+    {
+      "id": "lug",
+      "template": "weld-on-padeye@1",
+      "mounts": {
+        "foot": "weld"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "deck",
+      "body": "frame",
+      "position": [
+        0,
+        -0.038,
+        0
+      ],
+      "size": [
+        0.28,
+        0.026,
+        1.62
+      ],
+      "shape": "box",
+      "material": "graphite",
+      "collision": true
+    },
+    {
+      "id": "crown_sleeve",
+      "body": "ring_body",
+      "shape": "cylinder",
+      "size": [
+        0.044,
+        0.055,
+        0.044
+      ],
+      "position": [
+        0,
+        0.23,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "material": "track_steel",
+      "collision": true
+    }
+  ]
+}

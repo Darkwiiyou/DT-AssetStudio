@@ -1,0 +1,52 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "trax_tracks",
+  "name": "Trax 973-class running gear",
+  "bodies": [
+    {
+      "id": "frame"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "left_axle",
+      "body": "frame",
+      "position": [
+        -1.08,
+        0.6,
+        0
+      ]
+    },
+    {
+      "id": "right_axle",
+      "body": "frame",
+      "position": [
+        1.08,
+        0.6,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "left",
+      "template": "crawler-track@1",
+      "mounts": {
+        "axle": "left_axle"
+      },
+      "controls": {
+        "travel": "left_travel"
+      }
+    },
+    {
+      "id": "right",
+      "template": "crawler-track@1",
+      "mounts": {
+        "axle": "right_axle"
+      },
+      "controls": {
+        "travel": "right_travel"
+      }
+    }
+  ]
+}

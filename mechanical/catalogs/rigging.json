@@ -1,0 +1,356 @@
+{
+  "native-chain-anchor@1": {
+    "kind": "native-chain-anchor",
+    "revision": 1,
+    "family": "Rigging and towing",
+    "title": "In-game chain anchor (recovery eye)",
+    "description": "A hookup point for Dirt Town's player tow chains. Mount it at the center of a padeye, D-ring or vehicle socket. Native export writes the recovery point to the vehicle.",
+    "mounts": [
+      "eye"
+    ],
+    "mount_roles": {
+      "eye": "Hook pickup position on its owning rigid body. Use an existing hardware socket or add one at the desired attachment point."
+    },
+    "defaults": {
+      "side": "rear",
+      "approach": "automatic"
+    },
+    "parameters": {
+      "side": {
+        "type": "string",
+        "enum": [
+          "front",
+          "rear",
+          "left",
+          "right"
+        ]
+      },
+      "approach": {
+        "type": "string",
+        "enum": [
+          "automatic",
+          "+x",
+          "-x",
+          "+y",
+          "-y",
+          "+z",
+          "-z"
+        ]
+      }
+    },
+    "example": "examples/rigging-native-chain-anchor.assembly.json"
+  },
+  "weld-on-padeye@1": {
+    "kind": "weld-on-padeye",
+    "revision": 1,
+    "family": "Rigging and towing",
+    "title": "Weld-on padeye",
+    "description": "Fixed weld-on chain anchor point. A pierced steel lug carries the pin load into its footplate and publishes an eye socket.",
+    "mounts": [
+      "foot"
+    ],
+    "mount_roles": {
+      "foot": "Center of the weld foot. Local +Y points from the deck toward the eye. Pin along X."
+    },
+    "example": "examples/rigging-weld-on-padeye.assembly.json",
+    "parameters": {
+      "hole_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "eye_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "plate_thickness": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "pin_height": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "base_thickness": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "base_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "base_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      }
+    },
+    "defaults": {
+      "hole_diameter": 0.041,
+      "eye_diameter": 0.095,
+      "plate_thickness": 0.025,
+      "pin_height": 0.094,
+      "base_thickness": 0.012,
+      "base_width": 0.09,
+      "base_length": 0.145
+    }
+  },
+  "bow-shackle@1": {
+    "kind": "bow-shackle",
+    "revision": 1,
+    "family": "Rigging and towing",
+    "title": "Bow shackle and cross pin",
+    "description": "Clevis pin and rounded bow with an exposed crown socket for a strap or chain.",
+    "mounts": [
+      "pin"
+    ],
+    "mount_roles": {
+      "pin": "Pin center. The X axis crosses both eyes and +Y points toward the bow."
+    },
+    "example": "examples/rigging-bow-shackle.assembly.json",
+    "parameters": {
+      "pin_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "bow_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "jaw_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "inside_height": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "eye_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "boss_wall": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "clearance": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "installed_angle": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "unit": "deg"
+      },
+      "bow_inside_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      }
+    },
+    "defaults": {
+      "pin_diameter": 0.036,
+      "bow_diameter": 0.022,
+      "jaw_width": 0.044,
+      "inside_height": 0.12,
+      "eye_width": 0.028,
+      "boss_wall": 0.011,
+      "clearance": 0.001,
+      "installed_angle": 0,
+      "bow_inside_width": 0.09
+    }
+  },
+  "folding-d-ring@1": {
+    "kind": "folding-d-ring",
+    "revision": 1,
+    "family": "Rigging and towing",
+    "title": "Folding D-ring and saddle",
+    "description": "Folding tie-down and chain anchor. The ring pivots in a weld-on saddle and its crown socket follows the moving body.",
+    "mounts": [
+      "bracket",
+      "swing"
+    ],
+    "mount_roles": {
+      "bracket": "Center of the saddle bore. X is the pivot axis.",
+      "swing": "Coincident mounting point on a separate swinging body, with the same X axis."
+    },
+    "example": "examples/rigging-folding-d-ring.assembly.json",
+    "parameters": {
+      "bar_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "ring_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "ring_height": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "strap_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "running_clearance": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "strap_wall": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      }
+    },
+    "defaults": {
+      "bar_diameter": 0.022,
+      "ring_width": 0.13,
+      "ring_height": 0.145,
+      "strap_width": 0.048,
+      "running_clearance": 0.002,
+      "strap_wall": 0.009
+    }
+  },
+  "receiver-hitch@1": {
+    "kind": "receiver-hitch",
+    "revision": 1,
+    "family": "Rigging and towing",
+    "title": "Square receiver and pinned drawbar",
+    "description": "Open square receiver with cross-drilled shank and pin. Publishes coupler and lock-pin sockets.",
+    "mounts": [
+      "mouth",
+      "shank"
+    ],
+    "mount_roles": {
+      "mouth": "Open face center. +Z faces the coupling end. The cross pin runs along X.",
+      "shank": "Datum on the removable shank; coincide with mouth for locking and slide out along +Z with pin removed."
+    },
+    "example": "examples/rigging-receiver-hitch.assembly.json",
+    "parameters": {
+      "inside_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "wall": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "socket_depth": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "pin_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "pin_setback": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "clearance": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "projection": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "pin_installed": {
+        "type": "boolean"
+      }
+    },
+    "defaults": {
+      "inside_width": 0.065,
+      "wall": 0.009,
+      "socket_depth": 0.21,
+      "pin_diameter": 0.017,
+      "pin_setback": 0.077,
+      "clearance": 0.001,
+      "projection": 0.13,
+      "pin_installed": true
+    }
+  },
+  "chain-span@1": {
+    "kind": "chain-span",
+    "revision": 1,
+    "family": "Rigging and towing",
+    "title": "Display chain span",
+    "description": "Posed mesh for scenery and assembly previews. For a point the player can hook a game chain onto, insert In-game chain anchor.",
+    "mounts": [
+      "start",
+      "end"
+    ],
+    "mount_roles": {
+      "start": "Center of first bearing pin. Pin axis controls first link orientation.",
+      "end": "Center of opposite bearing pin."
+    },
+    "example": "examples/rigging-chain-span.assembly.json",
+    "parameters": {
+      "links": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 64,
+        "unit": "links"
+      },
+      "wire_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "inside_length": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "inside_width": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "end_pin_diameter": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "unit": "m"
+      },
+      "articulation_limit": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 180,
+        "unit": "deg"
+      }
+    },
+    "defaults": {
+      "links": 17,
+      "wire_diameter": 0.012,
+      "inside_length": 0.06,
+      "inside_width": 0.035,
+      "end_pin_diameter": 0.022,
+      "articulation_limit": 65
+    }
+  }
+}

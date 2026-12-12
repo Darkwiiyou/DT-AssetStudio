@@ -1,0 +1,90 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "glazing_cab",
+  "name": "Curved windshield with split side and flat rear glazing",
+  "bodies": [
+    {
+      "id": "cab"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "front",
+      "body": "cab",
+      "position": [
+        0,
+        1.72,
+        0.93
+      ],
+      "rotation": [
+        -7,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "right",
+      "body": "cab",
+      "position": [
+        0.895,
+        1.66,
+        -0.12
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "id": "rear",
+      "body": "cab",
+      "position": [
+        0,
+        1.7,
+        -0.9
+      ],
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "screen",
+      "template": "curved-windshield@1",
+      "mounts": {
+        "opening": "front"
+      },
+      "overrides": {
+        "width": 1.78,
+        "height": 1.15,
+        "glass_collision": true
+      }
+    },
+    {
+      "id": "side",
+      "template": "split-window@1",
+      "mounts": {
+        "opening": "right"
+      },
+      "overrides": {
+        "width": 1.35,
+        "height": 0.9
+      }
+    },
+    {
+      "id": "back",
+      "template": "flat-windshield@1",
+      "mounts": {
+        "opening": "rear"
+      },
+      "overrides": {
+        "width": 1.55,
+        "height": 0.82
+      }
+    }
+  ]
+}

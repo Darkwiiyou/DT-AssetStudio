@@ -1,0 +1,38 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "trax_roller",
+  "name": "Trax lower track roller",
+  "bodies": [
+    {
+      "id": "carrier"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "axle_mount",
+      "body": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "roller",
+      "template": "track-roller@1",
+      "mounts": {
+        "axle": "axle_mount"
+      },
+      "controls": {
+        "travel": "roller_travel"
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "straight_plow_demo",
+  "name": "Angling trip moldboard",
+  "reference": {
+    "url": "https://westernplows.com/print_specs.php?brand=western&product=pro-plus-hd-specs",
+    "scope": "Nominal blade span, moldboard height and wear edge dimensions from Western PRO PLUS HD 9 ft. Carrier, segmented face, spring rates and actuators are custom design estimates."
+  },
+  "bodies": [
+    {
+      "id": "carrier",
+      "mass": 105,
+      "position": [
+        0,
+        0.26,
+        0
+      ]
+    },
+    {
+      "id": "turntable",
+      "mass": 86,
+      "parent": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "motion": {
+        "kind": "hinge",
+        "control": "turntable_ctl",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "min": -30,
+        "max": 30,
+        "ram": {
+          "lever": "script",
+          "rate_deg": 18,
+          "torque": 11000
+        }
+      }
+    },
+    {
+      "id": "blade",
+      "mass": 285,
+      "parent": "turntable",
+      "position": [
+        0,
+        0,
+        0.36
+      ],
+      "motion": {
+        "kind": "hinge",
+        "control": "blade_ctl",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "min": 0,
+        "max": 38,
+        "ram": {
+          "lever": "script",
+          "rate_deg": 18,
+          "torque": 11000
+        }
+      }
+    }
+  ],
+  "sockets": [
+    {
+      "id": "root",
+      "body": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "turntable_pivot",
+      "body": "turntable",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "blade_pivot",
+      "body": "blade",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "blade",
+      "template": "straight-plow@1",
+      "mounts": {
+        "carrier": "root",
+        "turntable": "turntable_pivot",
+        "blade": "blade_pivot"
+      }
+    },
+    {
+      "id": "l_ram",
+      "template": "pinned-cylinder@1",
+      "mounts": {
+        "base": "blade_l_rear_lug_port",
+        "rod": "blade_l_sector_lug_port"
+      },
+      "overrides": {
+        "closed_length": 0.626,
+        "stroke": 0.483,
+        "barrel_length": 0.57,
+        "rod_length": 0.602,
+        "min_overlap": 0.061,
+        "bore": 0.055,
+        "rod_diameter": 0.035,
+        "pin_diameter": 0.027,
+        "pin_length": 0.084,
+        "eye_width": 0.045,
+        "eye_diameter": 0.06,
+        "barrel_diameter": 0.072,
+        "barrel_eye_offset": 0.027,
+        "rod_eye_offset": 0.032
+      }
+    },
+    {
+      "id": "r_ram",
+      "template": "pinned-cylinder@1",
+      "mounts": {
+        "base": "blade_r_rear_lug_port",
+        "rod": "blade_r_sector_lug_port"
+      },
+      "overrides": {
+        "closed_length": 0.626,
+        "stroke": 0.483,
+        "barrel_length": 0.57,
+        "rod_length": 0.602,
+        "min_overlap": 0.061,
+        "bore": 0.055,
+        "rod_diameter": 0.035,
+        "pin_diameter": 0.027,
+        "pin_length": 0.084,
+        "eye_width": 0.045,
+        "eye_diameter": 0.06,
+        "barrel_diameter": 0.072,
+        "barrel_eye_offset": 0.027,
+        "rod_eye_offset": 0.032
+      }
+    }
+  ]
+}

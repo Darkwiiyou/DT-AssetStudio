@@ -1,0 +1,37 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "bow_shackle_bench",
+  "name": "Bow shackle and cross pin",
+  "bodies": [
+    {
+      "id": "frame"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "mount",
+      "body": "frame",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "fitting",
+      "template": "bow-shackle@1",
+      "mounts": {
+        "pin": "mount"
+      },
+      "overrides": {}
+    }
+  ],
+  "parts": []
+}

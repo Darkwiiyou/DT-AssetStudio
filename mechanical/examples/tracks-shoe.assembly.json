@@ -1,0 +1,35 @@
+{
+  "format": "dirtytools.assembly/1",
+  "id": "trax_shoe",
+  "name": "Trax double-grouser shoe",
+  "bodies": [
+    {
+      "id": "carrier"
+    }
+  ],
+  "sockets": [
+    {
+      "id": "pad_mount",
+      "body": "carrier",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "shoe",
+      "template": "track-shoe@1",
+      "mounts": {
+        "pad": "pad_mount"
+      }
+    }
+  ]
+}
