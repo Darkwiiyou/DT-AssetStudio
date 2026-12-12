@@ -27,7 +27,6 @@ def main():
         "AUTHORING.md":HERE/"AUTHORING.md", "asset.schema.json":HERE/"asset.schema.json",
         "licenses/nlohmann.txt":HERE/"vendor/nlohmann-LICENSE.txt",
         "licenses/imgui.txt":HERE/"vendor/imgui/LICENSE.txt",
-        "licenses/trainer.txt":HERE/"vendor/trainer-LICENSE.txt",
     }
     for name in runtime_files():
         runtime=BUILD/name
