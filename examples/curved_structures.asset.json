@@ -1,0 +1,39 @@
+{
+  "format": "dirtytools.asset/1",
+  "id": "curved_structures",
+  "parts": [
+    {
+      "id": "mount",
+      "shape": "box",
+      "position": [0, 0.05, 0],
+      "rotation": [0, 0, 0],
+      "size": [0.35, 0.1, 0.35],
+      "material": "worn_edge",
+      "collision": true
+    },
+    {
+      "id": "fender",
+      "shape": "bent_plate",
+      "parent": "mount",
+      "position": [0, 0.275, 0.05],
+      "rotation": [0, 0, 0],
+      "size": [0.7, 0.45, 0.025],
+      "material": "industrial_yellow",
+      "arc_deg": 90,
+      "segments": 10,
+      "collision": true
+    },
+    {
+      "id": "rail_elbow",
+      "shape": "tube_bend",
+      "parent": "mount",
+      "position": [0, 0.12, 0.11],
+      "rotation": [90, 90, 0],
+      "size": [0.04, 0.12, 0.04],
+      "material": "graphite",
+      "arc_deg": 180,
+      "segments": 24,
+      "collision": false
+    }
+  ]
+}

@@ -2,11 +2,11 @@
 
 A model that draws is not a model that works. Two questions decide whether geometry reaches a vehicle: do the collision boxes describe the part honestly, and does the export carry the names the vehicle definition expects?
 
-## One box per part, or a fitted list
+## Automatic and fitted boxes
 
-Every part with collision enabled gets one oriented box by default. The box follows the part and its parents, and it is what the collision overlay draws and what the exporter writes.
+Most colliding parts get one oriented box. A `bent_plate` gets one per arc facet, and a `tube_bend` gets one per span between adjacent rings. These boxes follow the part and its parents and update with the curve. Check the inspector's box count before increasing detail: the default panel costs eight boxes and a colliding default elbow costs six.
 
-A part that needs more than one box sets `collision_boxes`:
+Set `collision_boxes` to replace all automatic boxes:
 
 ```json
 {
@@ -45,7 +45,7 @@ The report is JSON. For each colliding part, and again for each of its boxes:
 | --- | --- | --- |
 | `under` | Fraction of the part's posed vertices the boxes miss. | `0.0` |
 | `over` | Greatest distance from a box corner to the nearest posed vertex, metres. | Near `0.0` |
-| `volume` | Box volume divided by the posed vertices' bounding volume. | Near `1.0`; low values mean a box much bigger than the part. |
+| `volume` | Box volume divided by the posed vertices' bounding volume. | Near `1.0` for a solid axis-aligned box; an open bend normally has a smaller ratio. |
 | `verdict` | `GOOD`, `ROUGH` or `BAD`. | `GOOD` |
 
 `box_budget` reports colliders against the 32-per-rigid-body limit, and `warnings` appears only above it. Repair every ROUGH and BAD entry before publishing: a ROUGH box usually means a box is too big for the part, and a BAD one usually means the boxes are in the wrong space or the part should be split.

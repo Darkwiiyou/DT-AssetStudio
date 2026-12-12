@@ -70,12 +70,32 @@ def local_frame(item):
     return vec(item.get("position",ZERO)), rotation(item.get("rotation",ZERO))
 
 
+def clearance_size(part):
+    """Conservative whole-part bounds, including the bow between arc ends."""
+    shape = part.get("shape")
+    if shape not in ("bent_plate", "tube_bend"):
+        return part["size"]
+    x, y, z = vec(part["size"])
+    arc = scalar(part.get("arc_deg", 90))
+    if not 5 <= arc <= 180:
+        raise ValueError("arc_deg must be 5 to 180")
+    angle = radians(arc / 2)
+    plate = shape == "bent_plate"
+    radius, half = (x / (2*sin(angle)), z/2) if plate else (y, x/2)
+    if radius <= half:
+        raise ValueError("section reaches the bend centre")
+    span = 2 * (radius + half) * sin(angle)
+    depth = radius + half - (radius - half) * cos(angle)
+    return (span, y, depth) if plate else (x, span, depth)
+
+
 def projection_gap(a,b):
     """Separating-axis test of two boxes. Nonpositive means overlap or contact."""
     def axes(part): return list(zip(*rotation(part["rotation"])))
     left,right=axes(a),axes(b)
     offset=sub(a["position"],b["position"])
-    def radius(part,basis,axis): return sum(abs(dot(v,axis))*s*.5 for v,s in zip(basis,part["size"]))
+    a_size,b_size=clearance_size(a),clearance_size(b)
+    def radius(size,basis,axis): return sum(abs(dot(v,axis))*s*.5 for v,s in zip(basis,size))
     candidates=left+right+[cross(x,y) for x in left for y in right]
-    return max(abs(dot(offset,n))-radius(a,left,n)-radius(b,right,n)
+    return max(abs(dot(offset,n))-radius(a_size,left,n)-radius(b_size,right,n)
                for n in (unit(v) for v in candidates if length(v)>1e-7))

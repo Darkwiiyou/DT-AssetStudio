@@ -38,20 +38,22 @@ Gestures: right-drag orbits, the wheel zooms, middle-drag pans. Click a part to 
 | --- | --- |
 | **Part** | Selects the active part from the list. The same list is the hierarchy; a part's parent shows in the **Parent** field. |
 | **Add box** | Adds a part with the default box shape. |
+| **Add bent plate** | Adds a curved panel (`bent_plate`) with a 90° arc. |
+| **Add tube bend** | Adds a pipe elbow (`tube_bend`) with collision off. |
 | **Duplicate** | Copies the selected part, its transform, material and collision settings under a new generated ID. |
 | **Delete part** | Removes the selected part. Its children keep their own parent references and must be re-parented. |
 | **Asset ID** | The internal name, also used for the exported filenames. |
 | **Part ID** | Rename here. Lowercase ASCII letters, digits and underscores, up to 31 characters. Renaming also updates the children that pointed at the old ID. |
-| **Shape** | `box`, `wedge`, `cylinder` or `mesh`. Changing shape keeps the transform and the size interpretation. |
+| **Shape** | `box`, `wedge`, `cylinder`, `bent_plate`, `tube_bend` or `mesh`. Curved shapes also expose **Arc degrees** and segment controls. |
 | **Material** | One of the palette entries: industrial yellow, graphite, track steel, rubber, blue glass, cab navy, timber, worn edge, feeder green, primer red. |
 | **Parent** | The owning part, or `(root)`. A part's size affects its own geometry only; children inherit position and rotation. |
-| **position**, **rotation**, **size** | Centre in parent space, XYZ degrees applied X then Y then Z, and full dimensions before rotation. |
+| **position**, **rotation**, **size** | Centre in parent space, XYZ degrees applied X then Y then Z, and full dimensions before rotation. A bent plate has separate chord, height and thickness controls. A tube bend has diameter and centreline radius controls. |
 | **Collision** | Enables the part's box or fitted box list. Turn it off for trim, glass and hardware that should never block anything. |
 | **Mesh and document source** | Opens the mesh editor and the raw JSON panel described below. |
 | **Export DIGM mesh + collision** | Writes the mesh and the collision sidecar. The command-line equivalent is `AssetTool.exe export`. |
 | **Open reference image** | Displays a local PNG, JPEG or WebP beside the model. Reference thumbnails are session-local and are not embedded in the asset. |
 
-Shape notes: a wedge's high edge sits at −Z and slopes toward +Z; a cylinder's shaft runs along local Y; a mesh's vertices live in the unit cube and are scaled by size.
+Shape notes: a wedge's high edge sits at −Z and slopes toward +Z; a cylinder's shaft runs along local Y; a bent plate arcs about Y with its concave face toward +Z; a tube bend sweeps in the YZ plane; a mesh's vertices live in the unit cube and are scaled by size.
 
 ## Mesh and document source
 

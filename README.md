@@ -54,7 +54,7 @@ Keep the original assembly. Export uses its default pose, and a static snapshot 
 
 Open `examples/yard_dozer.asset.json` to inspect a finished model before starting your own. It is a 48-part tracked dozer with a 5.10 m blade and ten collision boxes, built from box and cylinder parts. Use **Save As** to keep an editable copy.
 
-For a new project, choose **New** and **Add box**. Select a part and edit its **Part ID**, **Shape**, **Material**, **Parent**, position, rotation and size in the part inspector. The shape can be a box, a wedge, a cylinder or an indexed mesh. **Duplicate** and **Delete part** act on the selected part. Work in metres with X across, Y up and +Z forward.
+For a new project, choose **New** and **Add box**. Select a part and edit its **Part ID**, **Shape**, **Material**, **Parent**, position, rotation and size in the part inspector. The shape can be a box, a wedge, a cylinder, a bent plate, a tube bend or an indexed mesh. Use **Add bent plate** or **Add tube bend** for curved panels and pipe elbows without writing a custom mesh. **Duplicate** and **Delete part** act on the selected part. Work in metres with X across, Y up and +Z forward. Open `examples/curved_structures.asset.json` for a small curved-geometry sample.
 
 Every control, gesture and panel is listed in the [geometry editor guide](docs/editor.md). For the order to model in, shape choices, materials and limits, read [modeling a machine](docs/modeling.md). Collision fitting and export are in [collision and export](docs/collision-and-export.md), and moving parts are in [mechanisms](docs/mechanisms.md).
 

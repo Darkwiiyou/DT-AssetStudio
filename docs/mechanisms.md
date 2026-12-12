@@ -62,7 +62,7 @@ Add a named clearance where two pieces must stay apart:
 "clearances": [{ "id": "tyre_gap", "parts": ["rear_tyre", "tongue_beam"], "margin": 0.025 }]
 ```
 
-Clearances use oriented bounding boxes on the named pairs. A sweep reports up to 25 failing poses with their diagnostics. They are not whole-vehicle collision detection, and they say nothing about a bore or an intentional weld.
+Clearances use oriented bounding boxes on the named pairs. For bends, this check includes the full arc depth and spans the opening, even when the exported collision boxes leave that opening clear. A sweep reports up to 25 failing poses with their diagnostics. They are not whole-vehicle collision detection, and they say nothing about a bore or an intentional weld.
 
 ## Calibrated benches
 

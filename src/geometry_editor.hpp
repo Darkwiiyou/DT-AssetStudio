@@ -569,10 +569,40 @@ struct Studio {
     }
     if (current != list[selected]["id"].get<std::string>())
       return;
-    if (ImGui::Button("Add box")) {
-      list.push_back(part(unique()));
+    auto setShape = [](J &item, const std::string &kind) {
+      item["shape"] = kind;
+      if (kind == "mesh" && !item.contains("vertices")) {
+        item["vertices"] = {{-.5, -.5, 0}, {.5, -.5, 0}, {0, .5, 0}};
+        item["triangles"] = {{0, 1, 2}};
+      } else if (kind == "bent_plate" || kind == "tube_bend") {
+        const bool plate = kind == "bent_plate";
+        item["size"] = plate ? V{.6, .4, .02} : V{.04, .12, .04};
+        item["arc_deg"] = 90.0;
+        item["segments"] = plate ? 8 : 12;
+        if (!plate)
+          item["collision"] = false;
+      }
+    };
+    auto addPart = [&](const std::string &kind) {
+      auto item = part(unique());
+      setShape(item, kind);
+      if (kind == "tube_bend")
+        item["material"] = "graphite";
+      list.push_back(item);
       if (commit(j))
         selected = int(list.size()) - 1;
+    };
+    if (ImGui::Button("Add bent plate")) {
+      addPart("bent_plate");
+      return;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Add tube bend")) {
+      addPart("tube_bend");
+      return;
+    }
+    if (ImGui::Button("Add box")) {
+      addPart("box");
       return;
     }
     ImGui::SameLine();
@@ -608,20 +638,26 @@ struct Studio {
     });
     auto shape = p["shape"].get<std::string>();
     if (ImGui::BeginCombo("Shape", shape.c_str())) {
-      for (auto s : {"box", "cylinder", "wedge", "mesh"})
-        if (ImGui::Selectable(s, shape == s)) {
-          p["shape"] = s;
-          if (p["shape"] == "mesh" && !p.contains("vertices")) {
-            p["vertices"] = {{-.5, -.5, 0}, {.5, -.5, 0}, {0, .5, 0}};
-            p["triangles"] = {{0, 1, 2}};
-          }
+      for (auto s : {"box", "cylinder", "wedge", "bent_plate", "tube_bend", "mesh"})
+        if (ImGui::Selectable(s, shape == s) && shape != s) {
+          setShape(p, s);
           commit(j);
+          ImGui::EndCombo();
+          return;
         }
       ImGui::EndCombo();
     }
-    if (shape == "cylinder") {
-      int n = p.value("segments", 12);
-      if (ImGui::SliderInt("Sides", &n, 3, 64)) {
+    const bool plate = shape == "bent_plate", tube = shape == "tube_bend";
+    if (plate || tube) {
+      float arc = float(p.value("arc_deg", 90.0));
+      if (ImGui::SliderFloat("Arc degrees", &arc, 5.f, 180.f, "%.1f")) {
+        p["arc_deg"] = arc;
+        commit(j);
+      }
+    }
+    if (shape == "cylinder" || plate || tube) {
+      int n = p.value("segments", plate ? 8 : 12);
+      if (ImGui::SliderInt(plate ? "Arc segments" : "Sides", &n, 3, 64)) {
         p["segments"] = n;
         commit(j);
       }
@@ -694,6 +730,20 @@ struct Studio {
     for (auto key : {"position", "rotation", "size"}) {
       V v = p.at(key);
       float a[] = {float(v[0]), float(v[1]), float(v[2])};
+      if ((plate || tube) && !strcmp(key, "size")) {
+        const char *labels[] = {plate ? "Chord (m)" : "Diameter (m)",
+                                plate ? "Height (m)" : "Bend radius (m)", "Thickness (m)"};
+        for (int k = 0; k < (plate ? 3 : 2); ++k) {
+          if (ImGui::DragFloat(labels[k], &a[k], .001f, .001f, 100.f, "%.4f")) {
+            v[k] = a[k];
+            if (tube)
+              v[2] = v[0];
+            p[key] = v;
+            commit(j);
+          }
+        }
+        continue;
+      }
       if (ImGui::DragFloat3(key, a, strcmp(key, "rotation") ? .025f : 1.f)) {
         p[key] = V{a[0], a[1], a[2]};
         commit(j);
@@ -706,6 +756,10 @@ struct Studio {
     }
     if (p.contains("collision_boxes"))
       ImGui::Text("%zu fitted boxes", p["collision_boxes"].size());
+    else if (coll && (plate || tube)) {
+      int n = p.value("segments", plate ? 8 : 12);
+      ImGui::Text("%d automatic boxes", plate ? n : std::max(4, n / 2));
+    }
     if (ImGui::TreeNode("Mesh and document source")) {
       if (reloadText) {
         auto text = doc.dump(2);

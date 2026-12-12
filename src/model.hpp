@@ -9,6 +9,7 @@
 #include <fstream>
 #include <map>
 #include <nlohmann/json.hpp>
+#include <numbers>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -191,6 +192,89 @@ inline J boxFit(const std::string &name, const std::vector<V> &verts,
           {"verdict", under <= .05 && span <= .35 ? "GOOD"
                        : under <= .20 && span <= .60 ? "ROUGH" : "BAD"}};
 }
+// Sweep a rectangular or circular section. Vertices are already in metres;
+// use the same rings for the shell, the end caps and the collision bounds.
+template <class Triangle>
+inline J sweepBend(const J &part, V size, Triangle tri) {
+  const bool plate = part.at("shape") == "bent_plate";
+  const auto name = part.at("id").get<std::string>();
+  const auto count = part.value("segments", J(plate ? 8 : 12));
+  require(count.is_number_integer() && count >= 3 && count <= 64,
+          "Expected 3 to 64 integer segments in " + name);
+  require(!part.contains("arc_deg") || part.at("arc_deg").is_number(),
+          "Expected numeric arc_deg in " + name);
+  const double degrees = part.value("arc_deg", 90.0);
+  require(degrees >= 5 && degrees <= 180, "Expected 5 to 180 degrees in " + name);
+  const int segments = count.get<int>();
+  const int spans = plate ? segments : std::max(4, segments / 2);
+  const int sides = plate ? 4 : segments;
+  const double arc = degrees * std::numbers::pi / 180;
+  const double radius = plate ? size[0] / (2 * sin(arc / 2)) : size[1];
+  const double half = (plate ? size[2] : size[0]) / 2;
+  require(radius > half, "Section reaches the bend centre in " + name);
+
+  std::vector<V> vertices;
+  vertices.reserve((spans + 1) * sides);
+  for (int i = 0; i <= spans; ++i) {
+    const double angle = arc * (double(i) / spans - .5);
+    const double sn = sin(angle), cs = cos(angle);
+    // Each section winds around the positive tangent, including at the ends.
+    if (plate) {
+      const double outer = radius + half, inner = radius - half, h = size[1] / 2;
+      vertices.push_back({outer * sn, -h, -outer * cs});
+      vertices.push_back({outer * sn,  h, -outer * cs});
+      vertices.push_back({inner * sn,  h, -inner * cs});
+      vertices.push_back({inner * sn, -h, -inner * cs});
+    } else {
+      for (int j = 0; j < sides; ++j) {
+        const double a = 2 * std::numbers::pi * j / sides;
+        const double r = radius + half * sin(a);
+        vertices.push_back({half * cos(a), r * sn, -r * cs});
+      }
+    }
+  }
+
+  auto bounds = [&](int first, int last, Q inverse) {
+    V lo = rotate(inverse, vertices[first]), hi = lo;
+    for (int i = first + 1; i < last; ++i) {
+      V v = rotate(inverse, vertices[i]);
+      for (int k = 0; k < 3; ++k) {
+        lo[k] = std::min(lo[k], v[k]);
+        hi[k] = std::max(hi[k], v[k]);
+      }
+    }
+    return std::array<V, 2>{scale(add(lo, hi), .5), scale(sub(hi, lo), .5)};
+  };
+  const V center = bounds(0, int(vertices.size()), {0, 0, 0, 1})[0];
+  for (V &v : vertices)
+    v = sub(v, center);
+
+  J boxes = J::array();
+  const bool fit = part.value("collision", true) && !part.contains("collision_boxes");
+  for (int i = 0; i < spans; ++i) {
+    const int start = i * sides;
+    for (int j = 0; j < sides; ++j) {
+      const int a = start + j, b = start + (j + 1) % sides;
+      tri(vertices[a], vertices[b], vertices[b + sides]);
+      tri(vertices[a], vertices[b + sides], vertices[a + sides]);
+    }
+    if (fit) {
+      // The plate chord follows +X rotated about -Y; the elbow follows
+      // +Y rotated about +X. Bound both end rings in that chord frame.
+      const double mid = degrees * ((i + .5) / spans - .5);
+      const Q q = orientation(plate ? V{0, -mid, 0} : V{mid, 0, 0});
+      const auto [c, h] = bounds(start, start + 2 * sides, {-q[0], -q[1], -q[2], q[3]});
+      boxes.push_back({{"center", rotate(q, c)}, {"half", h}, {"rot", q}});
+    }
+  }
+  const int end = spans * sides;
+  for (int j = 1; j < sides - 1; ++j) {
+    tri(vertices[0], vertices[j + 1], vertices[j]);
+    tri(vertices[end], vertices[end + j], vertices[end + j + 1]);
+  }
+  return boxes;
+}
+
 inline Model compile(const J &doc, bool desktopInspection = false) {
   const bool assembly = doc.value("inspection_scene", false);
   require(!assembly || desktopInspection, "Open an individual asset to export or publish");
@@ -222,9 +306,13 @@ inline Model compile(const J &doc, bool desktopInspection = false) {
     auto mat = p.at("material").get<std::string>();
     require(palette.count(mat) > 0, "Unknown material: " + mat);
     auto color = palette.at(mat);
+    auto kind = p.at("shape").get<std::string>();
+    const bool curved = kind == "bent_plate" || kind == "tube_bend";
+    J bendBoxes;
     auto world = [&](V a) {
-      for (int i = 0; i < 3; i++)
-        a[i] *= s[i];
+      if (!curved)
+        for (int i = 0; i < 3; i++)
+          a[i] *= s[i];
       return add(pose.p, rotate(pose.q, a));
     };
     std::vector<V> posed; // this part's posed corners, for the fit report
@@ -245,7 +333,6 @@ inline Model compile(const J &doc, bool desktopInspection = false) {
       tri(a, b, c);
       tri(a, c, d);
     };
-    auto kind = p.at("shape").get<std::string>();
     if (kind == "box" || kind == "wedge") {
       V a{-.5, -.5, -.5}, b{.5, -.5, -.5}, c{.5, -.5, .5}, d{-.5, -.5, .5},
           e{-.5, .5, -.5}, f{.5, .5, -.5}, g{.5, .5, .5}, h{-.5, .5, .5};
@@ -276,6 +363,8 @@ inline Model compile(const J &doc, bool desktopInspection = false) {
         tri({0, .5, 0}, v, u);
         tri({0, -.5, 0}, l, r);
       }
+    } else if (curved) {
+      bendBoxes = sweepBend(p, s, tri);
     } else if (kind == "mesh") {
       auto &vs = p.at("vertices");
       auto &ts = p.at("triangles");
@@ -302,8 +391,8 @@ inline Model compile(const J &doc, bool desktopInspection = false) {
     } else
       throw std::runtime_error("Unknown shape: " + kind);
     size_t boxStart = out.boxes.size();
-    if (p.contains("collision_boxes")) {
-      const auto &boxes = p.at("collision_boxes");
+    if (p.contains("collision_boxes") || !bendBoxes.empty()) {
+      const auto &boxes = p.contains("collision_boxes") ? p.at("collision_boxes") : bendBoxes;
       require(boxes.is_array() && !boxes.empty() && boxes.size() <= 256,
               "Use 1 to 256 local collision boxes in " + name);
       for (const auto &box : boxes) {

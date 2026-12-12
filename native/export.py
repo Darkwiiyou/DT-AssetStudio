@@ -123,8 +123,35 @@ def compile_part(part, tool, scratch, cache):
         split = start + nv*VERTEX.size
         if (magic, version, nn, np) != (b"DIGM", 2, 1, 1) or len(data) != split + ni*4:
             raise ValueError("Unsupported AssetTool mesh compiler layout.")
-        cache[key] = (data[start:split], data[split:])
+        boxes = None
+        if shape["shape"] in ("bent_plate", "tube_bend"):
+            # Curved size fields are not bounding dimensions. Keep the compiler's
+            # local facet boxes (or the author's explicit replacement list).
+            boxes = json.loads((scratch/"piece.collision.json").read_text(encoding="utf8"))
+        cache[key] = (data[start:split], data[split:], boxes)
     return cache[key]
+
+
+def collision_specs(part, q, boxes):
+    if boxes is None or "collision_proxy" in part:
+        proxy = part.get("collision_proxy", {})
+        if boxes is not None and "size" not in proxy:
+            raise ValueError(f"{part['id']}: curved collision_proxy requires an explicit size.")
+        size = proxy.get("size", part["size"])
+        offset = proxy.get("offset", ZERO)
+        if set(proxy)-{"size","offset"} or len(size)!=3 or len(offset)!=3:
+            raise ValueError(f"{part['id']}: collision_proxy expects three local size and offset coordinates.")
+        yield size, offset, part["rotation"]
+        return
+
+    try:
+        from mechanical import frames
+    except ImportError:  # CLI adds the mechanical directory itself to sys.path
+        import frames
+    for box in boxes:
+        world = unit(multiply(q, box["rot"]))
+        columns = [rotate(world, axis) for axis in frames.IDENTITY]
+        yield [2*h for h in box["half"]], box["center"], frames.angles(tuple(zip(*columns)))
 
 
 def assign_names(parts, bodies, sockets):
@@ -230,7 +257,7 @@ def compile_rig(resolved, tool, scratch):
     for key in sorted(parts, key=lambda k: (parents.get(k, k), k)):
         p = parts[key]
         group = parents.get(key,key)
-        raw, ix = compile_part(p, tool, scratch, cache)
+        raw, ix, local_boxes = compile_part(p, tool, scratch, cache)
         first = len(vertices)//VERTEX.size
         count = len(raw)//VERTEX.size
         span = ranges.setdefault(group, [len(indices)//4, 0, first])
@@ -254,16 +281,13 @@ def compile_rig(resolved, tool, scratch):
                 normal = rotate(rot, row[3:6])
                 vertices.extend(VERTEX.pack(*point, *normal, *row[6:]))
         part_info[key] = dict(node=group, body=owners[key], first_vertex=first, vertex_count=count)
-        if p.get("collision", True):
-            proxy = p.get("collision_proxy", {})
-            requested = proxy.get("size", p["size"])
-            offset = proxy.get("offset", ZERO)
-            if set(proxy)-{"size","offset"} or len(requested)!=3 or len(offset)!=3:
-                raise ValueError(f"{key}: collision_proxy expects three local size and offset coordinates.")
+        if not p.get("collision", True):
+            continue
+        for requested, offset, rotation in collision_specs(p, q, local_boxes):
             if any(not math.isfinite(n) for n in (*offset,*requested)) or any(n<=0 or n>40 for n in requested):
                 raise ValueError(f"{key}: native collision proxy full extents must lie in (0,40] m.")
             size = [max(.02, n) for n in requested]
-            box = dict(at=add(p["position"],rotate(q,offset)), half=[extent/2 for extent in size], rot_deg=p["rotation"])
+            box = dict(at=add(p["position"],rotate(q,offset)), half=[extent/2 for extent in size], rot_deg=rotation)
             if list(requested)!=size:
                 adjustments.append(dict(part=key, requested_size=requested, native_size=size, local_offset=offset))
             groups[owners[key]].append(dict(part=key, **box))

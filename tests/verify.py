@@ -1,6 +1,7 @@
 """Run from source with the extracted AssetStudio parts kit directory as the argument."""
 import base64
 import json
+import math
 import os
 import struct
 import subprocess
@@ -66,6 +67,53 @@ with tempfile.TemporaryDirectory() as td:
         run(tool, "check", test, ok=False)
     for bad in [dict(b,id="base"),dict(b,parent="missing"),dict(b,size=[0,1,1]),dict(b,shape="cylinder",segments=6.5),dict(b,shape="mesh",vertices=[[0,0,0]]*3,triangles=[[0,1,3]])]:
         put(dict(doc,parts=[a,bad]));run(tool,"check",test,ok=False)
+
+    panel = dict(base, id="panel", shape="bent_plate", size=[.6,.4,.02])
+    elbow = dict(base, id="elbow", shape="tube_bend", size=[.04,.12,.04])
+    put(dict(doc, parts=[panel, elbow]))
+    curves = json.loads(run(tool, "check", test))
+    assert (curves["triangles"], curves["box_budget"]) == (68 + 164, "14/32")
+    assert all(f["under"] == 0 and f["verdict"] == "GOOD" for f in curves["fit"])
+    run(tool, "export", test, t/"out")
+    boxes = json.loads((t/"out/fixture.collision.json").read_text())
+    # Merely enclosing every vertex can hide boxes that cut across the arc.
+    for i, box in enumerate(boxes[:8]):
+        mid = math.radians(-45 + (i+.5)*90/8)
+        assert math.isclose(box["rot"][1], -math.sin(mid/2), abs_tol=1e-10)
+        assert math.isclose(box["half"][2], .01*math.cos(math.pi/32), abs_tol=1e-10)
+    for i, box in enumerate(boxes[8:]):
+        mid = math.radians(-45 + (i+.5)*90/6)
+        assert math.isclose(box["rot"][0], math.sin(mid/2), abs_tol=1e-10)
+        assert math.isclose(box["half"][1], .14*math.sin(math.pi/24), abs_tol=1e-10)
+    mesh = (t/"out/fixture.mesh").read_bytes()
+    # Both caps must be normal to the requested endpoint tangents, not the
+    # first/last chord (which changes with tessellation).
+    for face, sign in [(68+144, -1), (68+145, 1)]:
+        normal = struct.unpack_from("<3f", mesh, 108+face*3*28+12)
+        assert math.dist(normal, (0, sign*2**-.5, 2**-.5)) < 1e-6
+
+    for angle, n in [(5, 3), (135, 9), (180, 64)]:
+        put(dict(doc, parts=[dict(a, collision=False), *[
+            dict(p, parent="base", rotation=[31,17,-8], arc_deg=angle, segments=n)
+            for p in (panel, elbow)]]))
+        report = json.loads(run(tool, "check", test))
+        assert report["box_colliders"] == n + max(4, n//2)
+        assert all(f["under"] == 0 for f in report["fit"])
+        assert bool(report.get("warnings")) == (n == 64)
+    put(dict(doc, parts=[dict(panel, collision_boxes=fitted), dict(elbow, collision=False)]))
+    assert json.loads(run(tool, "check", test))["box_colliders"] == 2
+    for bad in [dict(panel, arc_deg=4), dict(elbow, arc_deg=181), dict(panel, arc_deg="90"),
+                dict(panel, size=[.6,.4,.6], arc_deg=180), dict(elbow, size=[.04,.02,.04]),
+                dict(panel, segments=2), dict(elbow, segments=65), dict(panel, segments=4.5),
+                dict(elbow, segments=2**32+12)]:
+        put(dict(doc, parts=[bad]))
+        run(tool, "check", test, ok=False)
+    example = root/"examples/curved_structures.asset.json"
+    report = json.loads(run(tool, "check", example))
+    assert (report["parts"], report["box_colliders"]) == (3, 11)
+    assert report["fit"][1]["over"] < .002
+    run(root/"AssetStudio.exe", "--render", example, t/"curves.bmp", "catalog")
+    assert (t/"curves.bmp").stat().st_size > 100000
     test.write_text(sample,encoding="utf8")
     run(root/"AssetStudio.exe","--smoke",test,t/"view.bmp")
     assert (t/"view.bmp").stat().st_size>100000
@@ -99,4 +147,4 @@ with tempfile.TemporaryDirectory() as td:
         assert len(requests)==2 and requests[0]["messages"][1]["content"][1]["image_url"]["url"]=="data:image/png;base64,"+pixel
         assert json.loads(status)["parts"]==2
     finally: server.shutdown();server.server_close()
-print("PASS: native desktop frame, DIGM geometry and dimensions, hierarchy, collisions, invalid inputs, preview publication and reference protocol retry")
+print("PASS: native desktop frame, DIGM geometry and dimensions, hierarchy, curved structures, collisions, invalid inputs, preview publication and reference protocol retry")

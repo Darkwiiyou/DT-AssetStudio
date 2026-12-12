@@ -83,10 +83,49 @@ def inspect(path, resolved):
     return len(names), len(prims)
 
 
+def check_curves(scratch):
+    import assembly
+    plate = dict(id="panel", body="frame", shape="bent_plate", size=[.6,.4,.02],
+                 material="primer_red", position=[0,0,0], rotation=[0,0,0])
+    elbow = dict(plate, id="pipe", shape="tube_bend", size=[.04,.12,.04],
+                 position=[1,0,0], rotation=[17,35,12])
+    doc = dict(format=assembly.FORMAT, id="curves", bodies=[dict(id="frame", mass=10)],
+               sockets=[], instances=[], parts=[plate, elbow])
+    resolved = assembly.resolve(doc)
+    assert not resolved["diagnostics"] and assembly.sweep(doc)["failed_poses"] == 0
+    out = scratch/"curves"
+    manifest = export.export_resolved(resolved, out)
+    boxes = tomllib.loads((out/"machine.toml").read_text())["body"][0]["box"]
+    assert len(boxes) == 8 + 6
+    assert len(manifest["collider_adjustments"]) == 8  # plate facets below 20 mm
+    assert math.dist(boxes[0]["rot_deg"], [0,39.375,0]) < 1e-8
+    q = export.orientation(elbow["rotation"])
+    first = export.orientation(boxes[8]["rot_deg"])
+    expected = export.multiply(q, export.orientation([-37.5,0,0]))
+    assert abs(abs(export.dot(first,expected))-1) < 1e-10
+    plate["collision_boxes"] = [dict(center=[0,0,.03], half=[.1,.1,.015])]
+    elbow["collision"] = False
+    manifest = export.export_resolved(assembly.resolve(doc), out)
+    boxes = manifest["bodies"]["frame"]["colliders"]
+    assert len(boxes) == 1 and boxes[0]["at"][2] == .03
+    plate["collision_proxy"] = dict(size=[.3,.2,.1])
+    manifest = export.export_resolved(assembly.resolve(doc), out)
+    assert manifest["bodies"]["frame"]["colliders"][0]["half"] == [.15,.1,.05]
+    del plate["collision_proxy"], plate["collision_boxes"]
+
+    # The crown projects farther than the nominal wall thickness.
+    probe = dict(plate, id="probe", shape="box", size=[.02]*3, position=[0,0,-.065])
+    doc.update(parts=[plate,probe], clearances=[dict(parts=["panel","probe"])])
+    assert assembly.sweep(doc)["failed_poses"] == 1
+    probe["position"][2] = -.15
+    assert assembly.sweep(doc)["failed_poses"] == 0
+
+
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         scratch=Path(tmp); path=scratch/"export"
+        check_curves(scratch)
         resolved=fixture()
         export.export_resolved(resolved,path)
         assert inspect(path,resolved)==(8,4)

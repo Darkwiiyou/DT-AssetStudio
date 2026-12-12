@@ -41,9 +41,11 @@ The Dirt Town look is broad panels, graphite trim, dark running gear, muted cab 
 | `box` | Panels, plates, beams, tyres without detail, most of the machine. | A box always fills its interior. Two parts are better than one box that bridges an opening. |
 | `cylinder` | Pins, hubs, exhaust stacks, drums, pipe. The shaft runs along local Y. | Flat ends are open to interpretation; cap them with a thin box if the end is visible. |
 | `wedge` | Blade mouldboards, chute floors, dozer cutting edges, sloped hoods. The high edge is at −Z and it slopes toward +Z. | A wedge has no thickness unless the size gives it one. |
-| `mesh` | Only what the first three cannot express: a curved casting, a grille, a specific profile. | Vertices live inside the unit cube (−0.5 to +0.5) and are scaled by size. Triangles are zero-based and counterclockwise seen from outside. Normals are flat, so smooth shading is not available. |
+| `bent_plate` | Fenders, windshields, hood crowns, hopper or mouldboard skins. Size is chord, height, thickness; `arc_deg` bends about Y with the concave face toward +Z. | Half the thickness must be smaller than the mid-surface radius. Default collision is one box per arc facet. |
+| `tube_bend` | Handrail elbows, exhaust bends, decorative hose runs. Size is tube diameter, bend radius, diameter; `arc_deg` sweeps in the YZ plane. | Bend radius must clear the tube. New editor parts default to `collision: false`. |
+| `mesh` | Only what the primitives cannot express: a curved casting, a grille, a specific profile. | Vertices live inside the unit cube (−0.5 to +0.5) and are scaled by size. Triangles are zero-based and counterclockwise seen from outside. Normals are flat, so smooth shading is not available. |
 
-An indexed mesh is cheap to get wrong and expensive to debug. Model it in the unit cube, check the winding on the faces the player sees, and keep the triangle count for the parts that carry the silhouette.
+Prefer `bent_plate` or `tube_bend` over a hand-built mesh when a constant-thickness panel or circular elbow is enough. An indexed mesh is cheap to get wrong and expensive to debug. Model it in the unit cube, check the winding on the faces the player sees, and keep the triangle count for the parts that carry the silhouette.
 
 ## Hierarchy and identifiers
 
@@ -55,7 +57,7 @@ An indexed mesh is cheap to get wrong and expensive to debug. Model it in the un
 
 ## Colliders while you model
 
-Every part starts with one oriented box that follows the part and its parents. That default is correct for most of a machine and wrong for a few parts.
+Curved parts use a chain of oriented boxes when collision is enabled. Other parts start with one oriented box that follows the part and its parents.
 
 - A part that wraps an opening — bucket mouth, hopper throat, ring eye, grab — needs `collision_boxes` with several smaller boxes, or it needs to be split into parts.
 - Decorative trim, windows, mirrors, handrails and bolts should not collide. Set `collision` to false rather than authoring a box you do not want.
