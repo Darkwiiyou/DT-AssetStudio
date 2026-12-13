@@ -6,6 +6,8 @@ A model that draws is not a model that works. Two questions decide whether geome
 
 Most colliding parts get one oriented box. A `bent_plate` gets one per arc facet, and a `tube_bend` gets one per span between adjacent rings. These boxes follow the part and its parents and update with the curve. Check the inspector's box count before increasing detail: the default panel costs eight boxes and a colliding default elbow costs six.
 
+For a plate with an `outline`, the compiler cuts across the width at regular divisions and at each sampled corner. Each solid interval gets its own box so a notch can remain open. The boxes approximate slopes and curved boundaries with steps. Inspect narrow gaps, particularly after native export expands thin boxes. Reduce **Curve steps** or **Width slices** to save boxes, or turn off collision for trim.
+
 Set `collision_boxes` to replace all automatic boxes:
 
 ```json

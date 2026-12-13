@@ -79,6 +79,7 @@
               "cylinder",
               "wedge",
               "mesh",
+              "profile_plate",
               "bent_plate",
               "tube_bend"
             ]
@@ -89,11 +90,19 @@
             "maximum": 64
           },
           "arc_deg": {
-            "description": "Sweep angle in degrees for bent_plate and tube_bend.",
-            "type": "number",
-            "minimum": 5,
-            "maximum": 180
+            "description": "Sweep in degrees. Zero is flat for profile_plate.",
+            "anyOf": [{"const": 0}, {"type": "number", "minimum": 5, "maximum": 180}]
           },
+          "outline": {
+            "description": "Simple XY perimeter. Each [x,y] starts a line, [x,y,cx,cy] a quadratic curve to the next point. Auto-closed and fitted to size.",
+            "type": "array", "minItems": 3, "maxItems": 64,
+            "items": {
+              "type": "array",
+              "oneOf": [{"minItems": 2, "maxItems": 2}, {"minItems": 4, "maxItems": 4}],
+              "items": {"type": "number", "minimum": -10000, "maximum": 10000}
+            }
+          },
+          "curve_steps": {"type": "integer", "minimum": 2, "maximum": 32, "default": 6},
           "material": {
             "enum": [
               "industrial_yellow",
@@ -155,6 +164,11 @@
           }
         },
         "allOf": [
+          {
+            "if": {"properties": {"shape": {"const": "profile_plate"}}},
+            "then": {"required": ["outline"]},
+            "else": {"properties": {"arc_deg": {"minimum": 5}}}
+          },
           {
             "if": {
               "properties": {

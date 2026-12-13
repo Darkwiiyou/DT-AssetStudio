@@ -275,6 +275,9 @@ inline J sweepBend(const J &part, V size, Triangle tri) {
   return boxes;
 }
 
+} // namespace studio
+#include "profile_plate.hpp"
+namespace studio {
 inline Model compile(const J &doc, bool desktopInspection = false) {
   const bool assembly = doc.value("inspection_scene", false);
   require(!assembly || desktopInspection, "Open an individual asset to export or publish");
@@ -307,10 +310,11 @@ inline Model compile(const J &doc, bool desktopInspection = false) {
     require(palette.count(mat) > 0, "Unknown material: " + mat);
     auto color = palette.at(mat);
     auto kind = p.at("shape").get<std::string>();
-    const bool curved = kind == "bent_plate" || kind == "tube_bend";
+    const bool profiled = kind == "profile_plate" || (kind == "bent_plate" && p.contains("outline"));
+    const bool metric = profiled || kind == "bent_plate" || kind == "tube_bend";
     J bendBoxes;
     auto world = [&](V a) {
-      if (!curved)
+      if (!metric)
         for (int i = 0; i < 3; i++)
           a[i] *= s[i];
       return add(pose.p, rotate(pose.q, a));
@@ -363,7 +367,10 @@ inline Model compile(const J &doc, bool desktopInspection = false) {
         tri({0, .5, 0}, v, u);
         tri({0, -.5, 0}, l, r);
       }
-    } else if (curved) {
+    } else if (profiled) {
+      require(p.contains("outline"), "Missing outline in " + name);
+      bendBoxes = profile::build(p, s, tri);
+    } else if (metric) {
       bendBoxes = sweepBend(p, s, tri);
     } else if (kind == "mesh") {
       auto &vs = p.at("vertices");

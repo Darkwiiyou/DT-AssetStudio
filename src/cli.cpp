@@ -5,12 +5,18 @@ int wmain(int argc, wchar_t **argv) {
   try {
     require(
         argc >= 3,
-        "Usage: AssetTool new|check|export|live PROJECT.json [output folder]");
+        "Usage: AssetTool new PROJECT.json [profile_plate] | check|export|live PROJECT.json [output folder]");
     fs::path file = argv[2];
     std::wstring verb = argv[1];
     if (verb == L"new") {
       require(!fs::exists(file), "File already exists");
-      atomic(file, blank().dump(2) + "\n");
+      auto project = blank();
+      if (argc > 3) {
+        require(argc == 4 && std::wstring(argv[3]) == L"profile_plate",
+                "Usage: AssetTool new PROJECT.json [profile_plate]");
+        profile::preset(project["parts"][0]);
+      }
+      atomic(file, project.dump(2) + "\n");
       return 0;
     }
     auto bytes = read(file);

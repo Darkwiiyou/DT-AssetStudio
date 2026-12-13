@@ -123,12 +123,19 @@ with tempfile.TemporaryDirectory() as td:
     run(root/"AssetStudio.exe","--render",test,t/"revised.bmp")
     before,after=(t/"view.bmp").read_bytes(),(t/"revised.bmp").read_bytes()
     assert len(before)==len(after) and sum(a!=b for a,b in zip(before,after))>2000
+    profiles = root/"examples/profile_plates.asset.json"
+    profile_sample = profiles.read_text(encoding="utf8")
+    profile_report = json.loads(run(tool, "check", profiles))
+    assert "warnings" not in profile_report and len(profile_report["fit"]) == 2
+    assert all(f["under"] == 0 for f in profile_report["fit"])
+    run(root/"AssetStudio.exe", "--render", profiles, t/"profiles.bmp", "catalog")
+    assert (t/"profiles.bmp").stat().st_size > 100000
     requests=[]
     class LocalVisionFixture(BaseHTTPRequestHandler):
         def do_POST(self):
             data=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             requests.append(data)
-            result="{}" if len(requests)==1 else sample
+            result="{}" if len(requests)==1 else profile_sample
             reply=json.dumps({"choices":[{"message":{"content":result}}]}).encode()
             self.send_response(200);self.end_headers();self.wfile.write(reply)
         def log_message(self,*args): pass
@@ -142,9 +149,11 @@ with tempfile.TemporaryDirectory() as td:
         pixel="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
         image.write_bytes(base64.b64decode(pixel))
         status=run(sys.executable,reference,image,"--tool",tool,"--model","fixture",
-                   "--brief","5.10 m plate","--out",t/"draft.json",
+                   "--brief","Flat notched plate and bent arched guard","--out",t/"draft.json",
                    "--endpoint",f"http://127.0.0.1:{server.server_port}/v1/chat/completions")
         assert len(requests)==2 and requests[0]["messages"][1]["content"][1]["image_url"]["url"]=="data:image/png;base64,"+pixel
         assert json.loads(status)["parts"]==2
+        assert "profile_plate" in requests[0]["messages"][0]["content"]
+        assert json.loads((t/"draft.json").read_text()) == json.loads(profile_sample)
     finally: server.shutdown();server.server_close()
 print("PASS: native desktop frame, DIGM geometry and dimensions, hierarchy, curved structures, collisions, invalid inputs, preview publication and reference protocol retry")

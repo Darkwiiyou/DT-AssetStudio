@@ -38,13 +38,14 @@ Gestures: right-drag orbits, the wheel zooms, middle-drag pans. Click a part to 
 | --- | --- |
 | **Part** | Selects the active part from the list. The same list is the hierarchy; a part's parent shows in the **Parent** field. |
 | **Add box** | Adds a part with the default box shape. |
+| **Add profile plate** | Adds an editable flat outline with a rounded corner. |
 | **Add bent plate** | Adds a curved panel (`bent_plate`) with a 90° arc. |
 | **Add tube bend** | Adds a pipe elbow (`tube_bend`) with collision off. |
 | **Duplicate** | Copies the selected part, its transform, material and collision settings under a new generated ID. |
 | **Delete part** | Removes the selected part. Its children keep their own parent references and must be re-parented. |
 | **Asset ID** | The internal name, also used for the exported filenames. |
 | **Part ID** | Rename here. Lowercase ASCII letters, digits and underscores, up to 31 characters. Renaming also updates the children that pointed at the old ID. |
-| **Shape** | `box`, `wedge`, `cylinder`, `bent_plate`, `tube_bend` or `mesh`. Curved shapes also expose **Arc degrees** and segment controls. |
+| **Shape** | `box`, `wedge`, `cylinder`, `profile_plate`, `bent_plate`, `tube_bend` or `mesh`. Curved shapes also expose **Arc degrees** and segment controls. |
 | **Material** | One of the palette entries: industrial yellow, graphite, track steel, rubber, blue glass, cab navy, timber, worn edge, feeder green, primer red. |
 | **Parent** | The owning part, or `(root)`. A part's size affects its own geometry only; children inherit position and rotation. |
 | **position**, **rotation**, **size** | Centre in parent space, XYZ degrees applied X then Y then Z, and full dimensions before rotation. A bent plate has separate chord, height and thickness controls. A tube bend has diameter and centreline radius controls. |
@@ -54,6 +55,14 @@ Gestures: right-drag orbits, the wheel zooms, middle-drag pans. Click a part to 
 | **Open reference image** | Displays a local PNG, JPEG or WebP beside the model. Reference thumbnails are session-local and are not embedded in the asset. |
 
 Shape notes: a wedge's high edge sits at −Z and slopes toward +Z; a cylinder's shaft runs along local Y; a bent plate arcs about Y with its concave face toward +Z; a tube bend sweeps in the YZ plane; a mesh's vertices live in the unit cube and are scaled by size.
+
+## Edit a plate outline
+
+1. Choose **Add profile plate**, change a box's **Shape** to `profile_plate`, or choose **Edit outline** on an existing bent plate.
+2. Drag a corner in the unwrapped XY drawing or select its number under **Point** and edit **Point XY**. The highlighted edge starts at that point. **Split edge** inserts a midpoint, including on a curve. **Remove point** joins the neighbours.
+3. Enable **Curve to next point** and drag the red handle or edit **Control XY**. The handle pulls the edge toward it. Disable the checkbox to restore a straight edge. The last edge returns to the first corner automatically.
+4. Set the physical dimensions in metres. The drawing is scaled to fit, so changing the outermost point can shift the other corners relative to the centre. **Bend plate** wraps the panel around Y without changing its outline. **Curve steps** controls edge detail separately from **Arc segments**.
+5. Inspect **Collision boxes**. Notches split the boxes, but slanted edges are approximated by steps. Width slices and curve detail cost boxes; check the 32-box body budget. Use explicit boxes for critical clearances. Keep a single perimeter without holes or crossings.
 
 ## Mesh and document source
 

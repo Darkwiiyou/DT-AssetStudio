@@ -52,6 +52,10 @@ Keep the original assembly. Export uses its default pose, and a static snapshot 
 
 ## Create a static model
 
+For an irregular piece, choose **Add profile plate**. Drag the outline points, split an edge to add a corner, or turn on **Curve to next point** and drag the red control. **Bend plate** wraps the same outline around an arc. Try the [notched bracket and arched guard](examples/profile_plates.asset.json).
+
+To start from the command line, run `.\release\AssetTool.exe new panel.asset.json profile_plate`, edit `outline` in the JSON, then run `.\release\AssetTool.exe check panel.asset.json`. The [authoring guide](AUTHORING.md) describes the same point format for scripts and image drafts.
+
 Open `examples/yard_dozer.asset.json` to inspect a finished model before starting your own. It is a 48-part tracked dozer with a 5.10 m blade and ten collision boxes, built from box and cylinder parts. Use **Save As** to keep an editable copy.
 
 For a new project, choose **New** and **Add box**. Select a part and edit its **Part ID**, **Shape**, **Material**, **Parent**, position, rotation and size in the part inspector. The shape can be a box, a wedge, a cylinder, a bent plate, a tube bend or an indexed mesh. Use **Add bent plate** or **Add tube bend** for curved panels and pipe elbows without writing a custom mesh. **Duplicate** and **Delete part** act on the selected part. Work in metres with X across, Y up and +Z forward. Open `examples/curved_structures.asset.json` for a small curved-geometry sample.

@@ -1,0 +1,31 @@
+{
+  "format": "dirtytools.asset/1",
+  "id": "profile_plates",
+  "parts": [
+    {
+      "id": "notched_bracket",
+      "shape": "profile_plate",
+      "material": "industrial_yellow",
+      "position": [-0.62, 0.42, 0],
+      "rotation": [0, 0, 0],
+      "size": [1, 0.84, 0.065],
+      "outline": [[0,0], [10,0], [10,3], [6,3], [6,5], [10,5], [10,6], [5,9], [0,9]],
+      "segments": 5,
+      "collision": true
+    },
+    {
+      "id": "arched_guard",
+      "shape": "profile_plate",
+      "material": "feeder_green",
+      "position": [0.62, 0.42, 0],
+      "rotation": [0, 0, 0],
+      "size": [1, 0.84, 0.045],
+      "arc_deg": 95,
+      "segments": 8,
+      "curve_steps": 4,
+      "outline": [[0,0], [2,0], [2,2,2,5], [5,5,8,5], [8,2], [8,0],
+                  [10,0], [10,6,10,9], [7,9], [3,9,0,9], [0,6]],
+      "collision": true
+    }
+  ]
+}

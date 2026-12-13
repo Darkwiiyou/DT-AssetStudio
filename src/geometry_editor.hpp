@@ -112,6 +112,131 @@ struct Studio {
   V focus{0, 0, 0};
   unsigned long long poll = 0;
   Ref ref;
+  int outlinePoint = 0, draggingHandle = -1;
+  float outlineScale = 1;
+  ImVec2 outlineOrigin{};
+
+  // Edit the unwrapped outline. Drags keep the same view until release,
+  // even when the selected point becomes a new extreme.
+  bool editOutline(J &p) {
+    auto &pts = p.at("outline");
+    int n = int(pts.size());
+    outlinePoint = std::clamp(outlinePoint, 0, n - 1);
+    ImGui::TextUnformatted("Outline - drag a point or its control");
+    const ImVec2 top = ImGui::GetCursorScreenPos();
+    const ImVec2 area{std::max(100.f, ImGui::GetContentRegionAvail().x), 150.f};
+    ImGui::InvisibleButton("##outline", area);
+    if (!ImGui::IsItemActive() || ImGui::IsItemActivated()) {
+      draggingHandle = -1;
+      V low{10000, 10000, 0}, high{-10000, -10000, 0};
+      for (auto &pt : pts)
+        for (int k = 0; k < int(pt.size()); ++k) {
+          double value = pt[k].get<double>();
+          low[k % 2] = std::min(low[k % 2], value);
+          high[k % 2] = std::max(high[k % 2], value);
+        }
+      double sx = (area.x - 32) / (high[0] - low[0]),
+             sy = (area.y - 32) / (high[1] - low[1]);
+      outlineScale = float(std::min(sx, sy));
+      outlineOrigin = {
+          float(area.x / 2 - (high[0] + low[0]) * outlineScale / 2),
+          float(area.y / 2 + (high[1] + low[1]) * outlineScale / 2)};
+    }
+    auto pixel = [&](double x, double y) {
+      return ImVec2(float(top.x + outlineOrigin.x + x * outlineScale),
+                    float(top.y + outlineOrigin.y - y * outlineScale));
+    };
+    auto draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilled(top, {top.x + area.x, top.y + area.y},
+                        IM_COL32(26, 31, 33, 255));
+    const auto mouse = ImGui::GetMousePos();
+    float nearest = 100.f;
+    for (int i = 0; i < n; ++i) {
+      auto &a = pts[i], &b = pts[(i + 1) % n];
+      auto from = pixel(a[0], a[1]), to = pixel(b[0], b[1]);
+      auto color = i == outlinePoint ? IM_COL32(255, 191, 51, 255)
+                                     : IM_COL32(150, 209, 225, 255);
+      if (a.size() == 4) {
+        auto ctrl = pixel(a[2], a[3]);
+        draw->AddLine(from, ctrl, IM_COL32(130, 130, 130, 255));
+        draw->AddLine(ctrl, to, IM_COL32(130, 130, 130, 255));
+        draw->AddBezierQuadratic(from, ctrl, to, color, 2.f,
+                                 p.value("curve_steps", 6));
+      } else
+        draw->AddLine(from, to, color, 2.f);
+      for (int k = 0; k < int(a.size()); k += 2) {
+        auto handle = pixel(a[k], a[k + 1]);
+        draw->AddCircleFilled(handle, 4.f,
+                              k ? IM_COL32(244, 132, 120, 255) : color);
+        float dx = handle.x - mouse.x, dy = handle.y - mouse.y;
+        if (ImGui::IsItemActivated() && dx * dx + dy * dy < nearest) {
+          nearest = dx * dx + dy * dy;
+          outlinePoint = i;
+          draggingHandle = k;
+        }
+      }
+    }
+    bool moved = false;
+    if (ImGui::IsItemActive() && draggingHandle >= 0 &&
+        ImGui::IsMouseDragging(0)) {
+      auto &point = pts[outlinePoint];
+      const auto delta = ImGui::GetIO().MouseDelta;
+      if (draggingHandle + 1 < int(point.size()) && (delta.x || delta.y)) {
+        point[draggingHandle] =
+            (mouse.x - top.x - outlineOrigin.x) / outlineScale;
+        point[draggingHandle + 1] =
+            (top.y + outlineOrigin.y - mouse.y) / outlineScale;
+        moved = true;
+      }
+    }
+    ImGui::SliderInt("Point", &outlinePoint, 0, n - 1);
+    auto &a = pts[outlinePoint], &b = pts[(outlinePoint + 1) % n];
+    for (int k = 0; k < int(a.size()); k += 2) {
+      float xy[] = {a[k].get<float>(), a[k + 1].get<float>()};
+      if (ImGui::DragFloat2(k ? "Control XY" : "Point XY", xy,
+                            1.f / outlineScale)) {
+        a[k] = xy[0];
+        a[k + 1] = xy[1];
+        return true;
+      }
+    }
+    bool curve = a.size() == 4;
+    if (ImGui::Checkbox("Curve to next point", &curve)) {
+      if (curve) {
+        auto mid = profile::sample(a, b, .5);
+        a.push_back(mid.x);
+        a.push_back(mid.y);
+      } else
+        a = J::array({a[0], a[1]});
+      return true;
+    }
+    if (n < 64 && ImGui::Button("Split edge")) {
+      auto mid = profile::sample(a, b, .5);
+      J next = J::array({mid.x, mid.y});
+      if (curve) {
+        for (int k = 0; k < 2; ++k) {
+          double control = a[k + 2];
+          next.push_back((control + b[k].get<double>()) / 2);
+          a[k + 2] = (a[k].get<double>() + control) / 2;
+        }
+      }
+      pts.insert(pts.begin() + outlinePoint + 1, next);
+      ++outlinePoint;
+      return true;
+    }
+    if (n < 64)
+      ImGui::SameLine();
+    if (n > 3 && ImGui::Button("Remove point")) {
+      pts.erase(pts.begin() + outlinePoint);
+      return true;
+    }
+    int steps = p.value("curve_steps", 6);
+    if (ImGui::SliderInt("Curve steps", &steps, 2, 32)) {
+      p["curve_steps"] = steps;
+      return true;
+    }
+    return moved;
+  }
   void remember() {
     if (undo.size() >= 60)
       undo.erase(undo.begin());
@@ -570,8 +695,22 @@ struct Studio {
     if (current != list[selected]["id"].get<std::string>())
       return;
     auto setShape = [](J &item, const std::string &kind) {
+      const bool wasBent = item["shape"] == "bent_plate";
+      const bool wasProfile = item["shape"] == "profile_plate";
+      if (kind != "profile_plate" && kind != "bent_plate") {
+        item.erase("outline");
+        item.erase("curve_steps");
+        item.erase("arc_deg");
+      }
       item["shape"] = kind;
-      if (kind == "mesh" && !item.contains("vertices")) {
+      if (kind == "profile_plate") {
+        item["arc_deg"] = wasBent ? item.value("arc_deg", 90.0) : 0.0;
+        if (!item.contains("outline"))
+          item["outline"] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+      } else if (kind == "bent_plate" && wasProfile) {
+        if (!item.value("arc_deg", 0.0))
+          item["arc_deg"] = 90;
+      } else if (kind == "mesh" && !item.contains("vertices")) {
         item["vertices"] = {{-.5, -.5, 0}, {.5, -.5, 0}, {0, .5, 0}};
         item["triangles"] = {{0, 1, 2}};
       } else if (kind == "bent_plate" || kind == "tube_bend") {
@@ -586,12 +725,18 @@ struct Studio {
     auto addPart = [&](const std::string &kind) {
       auto item = part(unique());
       setShape(item, kind);
+      if (kind == "profile_plate")
+        profile::preset(item);
       if (kind == "tube_bend")
         item["material"] = "graphite";
       list.push_back(item);
       if (commit(j))
         selected = int(list.size()) - 1;
     };
+    if (ImGui::Button("Add profile plate")) {
+      addPart("profile_plate");
+      return;
+    }
     if (ImGui::Button("Add bent plate")) {
       addPart("bent_plate");
       return;
@@ -638,7 +783,8 @@ struct Studio {
     });
     auto shape = p["shape"].get<std::string>();
     if (ImGui::BeginCombo("Shape", shape.c_str())) {
-      for (auto s : {"box", "cylinder", "wedge", "bent_plate", "tube_bend", "mesh"})
+      for (auto s : {"box", "cylinder", "wedge", "profile_plate", "bent_plate",
+                     "tube_bend", "mesh"})
         if (ImGui::Selectable(s, shape == s) && shape != s) {
           setShape(p, s);
           commit(j);
@@ -647,8 +793,16 @@ struct Studio {
         }
       ImGui::EndCombo();
     }
-    const bool plate = shape == "bent_plate", tube = shape == "tube_bend";
-    if (plate || tube) {
+    const bool profilePlate = shape == "profile_plate";
+    const bool plate = shape == "bent_plate" || profilePlate,
+               tube = shape == "tube_bend";
+    bool bent = !profilePlate || p.value("arc_deg", 0.0) > 0;
+    if (profilePlate && ImGui::Checkbox("Bend plate", &bent)) {
+      p["arc_deg"] = bent ? 90 : 0;
+      commit(j);
+      return;
+    }
+    if ((plate || tube) && bent) {
       float arc = float(p.value("arc_deg", 90.0));
       if (ImGui::SliderFloat("Arc degrees", &arc, 5.f, 180.f, "%.1f")) {
         p["arc_deg"] = arc;
@@ -657,9 +811,26 @@ struct Studio {
     }
     if (shape == "cylinder" || plate || tube) {
       int n = p.value("segments", plate ? 8 : 12);
-      if (ImGui::SliderInt(plate ? "Arc segments" : "Sides", &n, 3, 64)) {
+      if (ImGui::SliderInt(!bent   ? "Width slices"
+                           : plate ? "Arc segments"
+                                   : "Sides",
+                           &n, 3, 64)) {
         p["segments"] = n;
         commit(j);
+      }
+    }
+    if (plate && !p.contains("outline") && ImGui::Button("Edit outline")) {
+      setShape(p, "profile_plate");
+      commit(j);
+      return;
+    }
+    if (plate && p.contains("outline") &&
+        ImGui::TreeNodeEx("Edit outline", ImGuiTreeNodeFlags_DefaultOpen)) {
+      bool changed = editOutline(p);
+      ImGui::TreePop();
+      if (changed) {
+        commit(j);
+        return;
       }
     }
     if (shape == "mesh" && p.contains("vertices") &&
@@ -731,8 +902,11 @@ struct Studio {
       V v = p.at(key);
       float a[] = {float(v[0]), float(v[1]), float(v[2])};
       if ((plate || tube) && !strcmp(key, "size")) {
-        const char *labels[] = {plate ? "Chord (m)" : "Diameter (m)",
-                                plate ? "Height (m)" : "Bend radius (m)", "Thickness (m)"};
+        const char *labels[] = {!bent   ? "Width (m)"
+                                : plate ? "Chord (m)"
+                                        : "Diameter (m)",
+                                plate ? "Height (m)" : "Bend radius (m)",
+                                "Thickness (m)"};
         for (int k = 0; k < (plate ? 3 : 2); ++k) {
           if (ImGui::DragFloat(labels[k], &a[k], .001f, .001f, 100.f, "%.4f")) {
             v[k] = a[k];
@@ -757,8 +931,10 @@ struct Studio {
     if (p.contains("collision_boxes"))
       ImGui::Text("%zu fitted boxes", p["collision_boxes"].size());
     else if (coll && (plate || tube)) {
-      int n = p.value("segments", plate ? 8 : 12);
-      ImGui::Text("%d automatic boxes", plate ? n : std::max(4, n / 2));
+      auto count = std::count_if(
+          model.boxes.begin(), model.boxes.end(),
+          [&](const J &box) { return box.at("part") == current; });
+      ImGui::Text("%d automatic boxes", int(count));
     }
     if (ImGui::TreeNode("Mesh and document source")) {
       if (reloadText) {

@@ -39,6 +39,7 @@ The Dirt Town look is broad panels, graphite trim, dark running gear, muted cab 
 | Shape | Use it for | Watch out for |
 | --- | --- | --- |
 | `box` | Panels, plates, beams, tyres without detail, most of the machine. | A box always fills its interior. Two parts are better than one box that bridges an opening. |
+| `profile_plate` | [Notched brackets, arches and tapered guards](../examples/profile_plates.asset.json). Mix straight and curved edges, then leave the piece flat or bend it. | One closed perimeter, no holes. Check the fitted boxes along angles and curves. |
 | `cylinder` | Pins, hubs, exhaust stacks, drums, pipe. The shaft runs along local Y. | Flat ends are open to interpretation; cap them with a thin box if the end is visible. |
 | `wedge` | Blade mouldboards, chute floors, dozer cutting edges, sloped hoods. The high edge is at −Z and it slopes toward +Z. | A wedge has no thickness unless the size gives it one. |
 | `bent_plate` | Fenders, windshields, hood crowns, hopper or mouldboard skins. Size is chord, height, thickness; `arc_deg` bends about Y with the concave face toward +Z. | Half the thickness must be smaller than the mid-surface radius. Default collision is one box per arc facet. |

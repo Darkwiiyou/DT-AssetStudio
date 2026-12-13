@@ -73,6 +73,10 @@ def local_frame(item):
 def clearance_size(part):
     """Conservative whole-part bounds, including the bow between arc ends."""
     shape = part.get("shape")
+    if shape == "profile_plate":
+        if not part.get("arc_deg", 0):
+            return part["size"]
+        shape = "bent_plate"
     if shape not in ("bent_plate", "tube_bend"):
         return part["size"]
     x, y, z = vec(part["size"])

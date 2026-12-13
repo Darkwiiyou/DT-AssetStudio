@@ -124,7 +124,7 @@ def compile_part(part, tool, scratch, cache):
         if (magic, version, nn, np) != (b"DIGM", 2, 1, 1) or len(data) != split + ni*4:
             raise ValueError("Unsupported AssetTool mesh compiler layout.")
         boxes = None
-        if shape["shape"] in ("bent_plate", "tube_bend"):
+        if shape["shape"] in ("bent_plate", "tube_bend", "profile_plate"):
             # Curved size fields are not bounding dimensions. Keep the compiler's
             # local facet boxes (or the author's explicit replacement list).
             boxes = json.loads((scratch/"piece.collision.json").read_text(encoding="utf8"))

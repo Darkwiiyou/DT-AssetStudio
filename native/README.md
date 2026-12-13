@@ -19,7 +19,7 @@ The binding manifest maps every authored control to an `axis_`-prefixed native I
 
 Lengths are in metres. Author rotations are X then Y then Z in degrees. DIGM nodes store parent-local XYZW quaternions. Rigid bodies use the vehicle rest datum. Fixed child groups share their parent's physics body. Supply the mass in kg and optional body-local center of mass as `mass` and `center` on each contributing body for the exported body to receive a combined mass and center of mass.
 
-Most colliding parts contribute one oriented box. `bent_plate` and `tube_bend` use AssetTool's fitted boxes, including explicit `collision_boxes` replacements. A native `collision_proxy` overrides those boxes with one proxy; specify its full `size` in metres. All boxes count toward the owning body's limit and follow the minimum thickness rule below.
+Most colliding parts contribute one oriented box. `profile_plate`, `bent_plate` and `tube_bend` use AssetTool's fitted boxes, including explicit `collision_boxes` replacements. A native `collision_proxy` overrides those boxes with one proxy; specify its full `size` in metres. All boxes count toward the owning body's limit and follow the minimum thickness rule below.
 
 Calibrate a slide actuator with `"ram":{"lever":"script","rate":0.12,"force":185000}` on the body's motion. For a hinge the fields are `rate_deg` and `torque`. Hinge and slide limits in the exported definition are relative to the chosen rest pose. The generated Luau reads the native joint range, so both kinds share one normalized position control. A motion without actuator calibration exports a free joint. A native carrier reserves several lever names. The bindings file records the generated axis ID, for example `lift` maps to `axis_lift` on an attachment.
 
