@@ -104,6 +104,27 @@ class Profiles(unittest.TestCase):
         aimed = dict(notch, position=list(world), rotation=turned["rotation"])
         self.assertGreater(frames.projection_gap(turned, aimed), .2)
 
+    def test_compound_crown_and_lean(self):
+        self.part.update(shape="bent_plate", size=[1.7, 1.2, .03], arc_deg=14,
+                         crown_deg=8, crown_segments=4, segments=6, outline=None)
+        self.part.pop("outline", None)
+        volume, boxes = self.solid()
+        self.assertEqual(len(boxes), 6 * 4)
+        self.assertGreater(volume, 0)
+        # The crown pulls the middle of the height toward -Z relative to the corners.
+        data = (self.root/"untitled.mesh").read_bytes()
+        count = json.loads(subprocess.check_output([TOOL, "check", self.file], text=True))["triangles"]
+        points = [struct.unpack_from("<3f", data, 108 + 28 * i) for i in range(count * 3)]
+        middle = min(points, key=lambda p: abs(p[0]) + abs(p[1]))
+        corner = max(points, key=lambda p: abs(p[0]) + abs(p[1]))
+        self.assertLess(middle[2], corner[2] - .001)
+        self.part.update(shape="profile_plate", size=[1, .4, .02], arc_deg=0,
+                         crown_deg=12, lean_deg=8,
+                         outline=[[0, 0], [1, 0], [1, .7], [.7, 1], [0, .8]])
+        self.solid()
+        probe = dict(shape="box", position=[0, 0, 0], rotation=[0, 0, 0], size=[.05, .05, .05])
+        self.assertLess(frames.projection_gap(self.part, probe), 0)
+
     def test_invalid(self):
         for bad in [dict(outline=[]), dict(outline=[[0,0],[1,1],[1,0],[0,1]]),
                     dict(outline=[[0,0],[1,0],[0,1],[0,0]]),
@@ -112,6 +133,8 @@ class Profiles(unittest.TestCase):
                     dict(outline=[[0,0],[1,0],[2,0]]),
                     dict(outline=[[0,0],[1,0],[.5,0],[0,1]]),
                     dict(arc_deg=3), dict(arc_deg=180,size=[1,1,1]),
+                    dict(crown_deg=-1), dict(crown_deg=180, size=[1, .2, .3]),
+                    dict(lean_deg=61), dict(crown_deg=20, crown_segments=1),
                     dict(curve_steps=1), dict(curve_steps=6.5), dict(segments=65)]:
             self.file.write_text(json.dumps(dict(self.doc,parts=[dict(self.part,**bad)])))
             proc = subprocess.run([TOOL,"check",self.file],capture_output=True)

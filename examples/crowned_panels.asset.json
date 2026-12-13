@@ -1,0 +1,31 @@
+{
+  "format": "dirtytools.asset/1",
+  "id": "crowned_panels",
+  "parts": [
+    {
+      "id": "hood",
+      "shape": "bent_plate",
+      "material": "industrial_yellow",
+      "position": [0, 0.9, 0.4],
+      "rotation": [-80, 0, 0],
+      "size": [1.6, 1.1, 0.02],
+      "arc_deg": 14,
+      "crown_deg": 8,
+      "segments": 8,
+      "crown_segments": 4,
+      "collision": false
+    },
+    {
+      "id": "quarter_glass",
+      "shape": "profile_plate",
+      "material": "glass_blue",
+      "position": [0.75, 1.05, -0.2],
+      "rotation": [0, 90, 0],
+      "size": [0.9, 0.38, 0.012],
+      "crown_deg": 10,
+      "lean_deg": 7,
+      "outline": [[0, 0], [1, 0], [0.92, 0.72], [0.55, 1], [0, 0.78]],
+      "collision": false
+    }
+  ]
+}

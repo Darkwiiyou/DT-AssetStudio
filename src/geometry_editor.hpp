@@ -701,6 +701,9 @@ struct Studio {
         item.erase("outline");
         item.erase("curve_steps");
         item.erase("arc_deg");
+        item.erase("crown_deg");
+        item.erase("crown_segments");
+        item.erase("lean_deg");
       }
       item["shape"] = kind;
       if (kind == "profile_plate") {
@@ -808,6 +811,26 @@ struct Studio {
         p["arc_deg"] = arc;
         commit(j);
       }
+    }
+    if (plate) {
+      float crown = float(p.value("crown_deg", 0.0));
+      if (ImGui::SliderFloat("Crown degrees", &crown, 0.f, 180.f, "%.1f")) {
+        p["crown_deg"] = crown;
+        commit(j);
+      }
+      if (crown > 0.f) {
+        int rows = p.value("crown_segments", 4);
+        if (ImGui::SliderInt("Crown segments", &rows, 2, 32)) {
+          p["crown_segments"] = rows;
+          commit(j);
+        }
+      }
+      float lean = float(p.value("lean_deg", 0.0));
+      if (ImGui::SliderFloat("Lean degrees", &lean, -60.f, 60.f, "%.1f")) {
+        p["lean_deg"] = lean;
+        commit(j);
+      }
+      ImGui::TextUnformatted("Arc bends the width. Crown bends the height. Lean tucks +Y toward +Z.");
     }
     if (shape == "cylinder" || plate || tube) {
       int n = p.value("segments", plate ? 8 : 12);

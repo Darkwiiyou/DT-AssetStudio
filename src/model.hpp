@@ -60,6 +60,52 @@ inline V rotate(Q q, V v) {
   Q p = mul(mul(q, {v[0], v[1], v[2], 0}), {-q[0], -q[1], -q[2], q[3]});
   return {p[0], p[1], p[2]};
 }
+inline V normalize(V a) {
+  double length = sqrt(dot(a, a));
+  require(length > 1e-12, "Cannot normalize a zero vector");
+  return scale(a, 1 / length);
+}
+// Local +X/+Y/+Z map onto the supplied part-space axes.
+inline Q basisQuat(V x, V y, V z) {
+  x = normalize(x);
+  y = normalize(y);
+  z = normalize(z);
+  double m00 = x[0], m01 = y[0], m02 = z[0];
+  double m10 = x[1], m11 = y[1], m12 = z[1];
+  double m20 = x[2], m21 = y[2], m22 = z[2];
+  double trace = m00 + m11 + m22;
+  Q q;
+  if (trace > 0) {
+    double s = .5 / sqrt(trace + 1);
+    q = {(m21 - m12) * s, (m02 - m20) * s, (m10 - m01) * s, .25 / s};
+  } else if (m00 > m11 && m00 > m22) {
+    double s = 2 * sqrt(1 + m00 - m11 - m22);
+    q = {.25 * s, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s};
+  } else if (m11 > m22) {
+    double s = 2 * sqrt(1 + m11 - m00 - m22);
+    q = {(m01 + m10) / s, .25 * s, (m12 + m21) / s, (m02 - m20) / s};
+  } else {
+    double s = 2 * sqrt(1 + m22 - m00 - m11);
+    q = {(m02 + m20) / s, (m12 + m21) / s, .25 * s, (m10 - m01) / s};
+  }
+  double norm = sqrt(dot({q[0], q[1], q[2]}, {q[0], q[1], q[2]}) + q[3] * q[3]);
+  return {q[0] / norm, q[1] / norm, q[2] / norm, q[3] / norm};
+}
+inline J fittedBox(const std::vector<V> &corners, Q q) {
+  Q inv{-q[0], -q[1], -q[2], q[3]};
+  V lo = rotate(inv, corners[0]), hi = lo;
+  for (auto &corner : corners) {
+    V local = rotate(inv, corner);
+    for (int i = 0; i < 3; ++i) {
+      lo[i] = std::min(lo[i], local[i]);
+      hi[i] = std::max(hi[i], local[i]);
+    }
+  }
+  V half = scale(sub(hi, lo), .5);
+  for (double &h : half)
+    h = std::max(h, .0005);
+  return {{"center", rotate(q, scale(add(lo, hi), .5))}, {"half", half}, {"rot", q}};
+}
 inline Q orientation(V deg) {
   Q q{0, 0, 0, 1};
   for (int i = 0; i < 3; i++) {
@@ -212,6 +258,77 @@ inline J sweepBend(const J &part, V size, Triangle tri) {
   const double radius = plate ? size[0] / (2 * sin(arc / 2)) : size[1];
   const double half = (plate ? size[2] : size[0]) / 2;
   require(radius > half, "Section reaches the bend centre in " + name);
+  double crownDeg = 0;
+  if (plate && part.contains("crown_deg")) {
+    require(part.at("crown_deg").is_number(), "Expected numeric crown_deg in " + name);
+    crownDeg = part.at("crown_deg").get<double>();
+    require(crownDeg >= 0 && crownDeg <= 180, "crown_deg must be 0 to 180 in " + name);
+  }
+  if (plate && crownDeg > 0) {
+    const auto rows = part.value("crown_segments", J(4));
+    require(rows.is_number_integer() && rows >= 2 && rows <= 32,
+            "crown_segments must be an integer from 2 to 32 in " + name);
+    const int nv = rows.get<int>();
+    const double crown = crownDeg * std::numbers::pi / 180;
+    const double crownRadius = size[1] / (2 * sin(crown / 2));
+    require(crownRadius > half, "Crown reaches the bend centre in " + name);
+    const double shift = -radius * (1 - cos(arc / 2)) / 2 -
+                         crownRadius * (1 - cos(crown / 2)) / 2;
+    auto place = [&](double u, double v, double thick) {
+      const double theta = u * arc, phi = v * crown;
+      const V across{radius * cos(theta), 0, radius * sin(theta)};
+      const V along{0, crownRadius * cos(phi), crownRadius * sin(phi)};
+      const V normal = normalize(cross(across, along));
+      const V mid{radius * sin(theta), crownRadius * sin(phi),
+                  -radius * (cos(theta) - cos(arc / 2)) -
+                      crownRadius * (cos(phi) - cos(crown / 2)) - shift};
+      return add(mid, scale(normal, thick));
+    };
+    const int nu = spans;
+    std::vector<V> grid((nu + 1) * (nv + 1) * 2);
+    auto at = [&](int i, int j, int face) {
+      return (i * (nv + 1) + j) * 2 + face;
+    };
+    for (int i = 0; i <= nu; ++i)
+      for (int j = 0; j <= nv; ++j) {
+        const double u = double(i) / nu - .5, v = double(j) / nv - .5;
+        grid[at(i, j, 0)] = place(u, v, -half);
+        grid[at(i, j, 1)] = place(u, v, half);
+      }
+    auto quad = [&](int a, int b, int c, int d) {
+      tri(grid[a], grid[b], grid[c]);
+      tri(grid[a], grid[c], grid[d]);
+    };
+    J boxes = J::array();
+    const bool fit = part.value("collision", true) && !part.contains("collision_boxes");
+    for (int i = 0; i < nu; ++i)
+      for (int j = 0; j < nv; ++j) {
+        const int a = at(i, j, 0), b = at(i + 1, j, 0), c = at(i + 1, j + 1, 0), d = at(i, j + 1, 0);
+        quad(a, d, c, b);
+        quad(at(i, j, 1), b + 1, c + 1, d + 1);
+        if (!fit)
+          continue;
+        const double u = (i + .5) / nu - .5, v = (j + .5) / nv - .5;
+        const double theta = u * arc, phi = v * crown;
+        const V across = normalize({radius * cos(theta), 0, radius * sin(theta)});
+        const V along = normalize({0, crownRadius * cos(phi), crownRadius * sin(phi)});
+        std::vector<V> corners;
+        for (int face : {0, 1})
+          for (int ii : {i, i + 1})
+            for (int jj : {j, j + 1})
+              corners.push_back(grid[at(ii, jj, face)]);
+        boxes.push_back(fittedBox(corners, basisQuat(across, along, cross(across, along))));
+      }
+    for (int i = 0; i < nu; ++i) {
+      quad(at(i, 0, 0), at(i + 1, 0, 0), at(i + 1, 0, 1), at(i, 0, 1));
+      quad(at(i + 1, nv, 0), at(i, nv, 0), at(i, nv, 1), at(i + 1, nv, 1));
+    }
+    for (int j = 0; j < nv; ++j) {
+      quad(at(0, j + 1, 0), at(0, j, 0), at(0, j, 1), at(0, j + 1, 1));
+      quad(at(nu, j, 0), at(nu, j + 1, 0), at(nu, j + 1, 1), at(nu, j, 1));
+    }
+    return boxes;
+  }
 
   std::vector<V> vertices;
   vertices.reserve((spans + 1) * sides);

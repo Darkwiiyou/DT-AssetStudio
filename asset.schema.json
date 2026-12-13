@@ -93,6 +93,24 @@
             "description": "Sweep in degrees. Zero is flat for profile_plate.",
             "anyOf": [{"const": 0}, {"type": "number", "minimum": 5, "maximum": 180}]
           },
+          "crown_deg": {
+            "description": "Second bend across the plate height, 0 to 180. Concave toward +Z, like arc_deg.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 180
+          },
+          "crown_segments": {
+            "description": "Facets along crown_deg. Used only when crown_deg is greater than 0.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 32
+          },
+          "lean_deg": {
+            "description": "Tucks the +Y edge toward +Z. Zero leaves that edge unshifted.",
+            "type": "number",
+            "minimum": -60,
+            "maximum": 60
+          },
           "outline": {
             "description": "Simple XY perimeter. Each [x,y] starts a line, [x,y,cx,cy] a quadratic curve to the next point. Auto-closed and fitted to size.",
             "type": "array", "minItems": 3, "maxItems": 64,

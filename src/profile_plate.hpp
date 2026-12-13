@@ -127,6 +127,21 @@ template <class Triangle> J build(const J &part, V size, Triangle tri) {
   const double half = size[2] / 2;
   const double radius = arc ? size[0] / (2 * sin(arc / 2)) : 0;
   require(!arc || radius > half, "Profile thickness reaches bend centre");
+  double crownDeg = part.value("crown_deg", 0.0);
+  require(!part.contains("crown_deg") || part.at("crown_deg").is_number(),
+          "crown_deg must be numeric");
+  require(crownDeg >= 0 && crownDeg <= 180, "crown_deg must be 0 to 180");
+  const double crownAngle = crownDeg * std::numbers::pi / 180;
+  const double crownRadius = crownAngle ? size[1] / (2 * sin(crownAngle / 2)) : 0;
+  require(!crownAngle || crownRadius > half, "Crown reaches the bend centre");
+  double leanDeg = part.value("lean_deg", 0.0);
+  require(!part.contains("lean_deg") || part.at("lean_deg").is_number(),
+          "lean_deg must be numeric");
+  require(std::abs(leanDeg) <= 60, "lean_deg must be -60 to 60");
+  const double lean = std::tan(leanDeg * std::numbers::pi / 180) * size[1];
+  int crownSteps = 1;
+  if (crownAngle)
+    crownSteps = count("crown_segments", 4, 2, 32);
 
   // Cut at every boundary event and regular bend station. Within a strip
   // the outline consists of disjoint trapezoids, including triangular tips.
@@ -160,19 +175,55 @@ template <class Triangle> J build(const J &part, V size, Triangle tri) {
                                  (radius - half) * cos(arc / 2)) /
                                    2
                              : 0;
+  // A second bend about X, plus a lean that tucks +Y toward +Z. arc_deg
+  // alone keeps the previous single-bend placement, including its centre.
+  const double crownShift = crownAngle ? -crownRadius * (1 - cos(crownAngle / 2)) / 2 : 0;
   auto vertex = [&](Point p, double z) -> V {
-    if (!arc)
-      return {size[0] * p.x, size[1] * p.y, z};
-    return {(radius - z) * sin(p.x * arc), size[1] * p.y,
-            -(radius - z) * cos(p.x * arc) - zCenter};
+    const double tuck = (p.y + .5) * lean;
+    if (!crownAngle) {
+      if (!arc)
+        return {size[0] * p.x, size[1] * p.y, z + tuck};
+      return {(radius - z) * sin(p.x * arc), size[1] * p.y,
+              -(radius - z) * cos(p.x * arc) - zCenter + tuck};
+    }
+    const double theta = p.x * arc, phi = p.y * crownAngle;
+    const double x = arc ? radius * sin(theta) : size[0] * p.x;
+    const double y = crownRadius * sin(phi);
+    double sag = -crownRadius * (cos(phi) - cos(crownAngle / 2)) - crownShift + tuck;
+    V across{size[0], 0, 0}, along{0, crownRadius * cos(phi), crownRadius * sin(phi)};
+    if (arc) {
+      sag += -radius * (cos(theta) - cos(arc / 2));
+      across = {radius * cos(theta), 0, radius * sin(theta)};
+    }
+    return add({x, y, sag}, scale(normalize(cross(across, along)), z));
   };
   auto wall = [&](Point a, Point b) {
-    tri(vertex(a, -half), vertex(b, -half), vertex(b, half));
-    tri(vertex(a, -half), vertex(b, half), vertex(a, half));
+    for (int step = 0; step < crownSteps; ++step) {
+      auto mix = [&](int i) {
+        double t = double(i) / crownSteps;
+        return Point{a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t};
+      };
+      Point p = mix(step), q = mix(step + 1);
+      tri(vertex(p, -half), vertex(q, -half), vertex(q, half));
+      tri(vertex(p, -half), vertex(q, half), vertex(p, half));
+    }
   };
   auto skin = [&](Point a, Point b, Point c) {
-    tri(vertex(a, half), vertex(b, half), vertex(c, half));
-    tri(vertex(a, -half), vertex(c, -half), vertex(b, -half));
+    auto at = [&](int i, int j) {
+      double u = double(i) / crownSteps, v = double(j) / crownSteps, w = 1 - u - v;
+      return Point{w * a.x + u * b.x + v * c.x, w * a.y + u * b.y + v * c.y};
+    };
+    for (int i = 0; i < crownSteps; ++i)
+      for (int j = 0; j < crownSteps - i; ++j) {
+        Point p = at(i, j), q = at(i + 1, j), r = at(i, j + 1);
+        tri(vertex(p, half), vertex(q, half), vertex(r, half));
+        tri(vertex(p, -half), vertex(r, -half), vertex(q, -half));
+        if (i + j + 1 < crownSteps) {
+          Point s = at(i + 1, j + 1);
+          tri(vertex(q, half), vertex(s, half), vertex(r, half));
+          tri(vertex(q, -half), vertex(r, -half), vertex(s, -half));
+        }
+      }
   };
   std::vector<Edge> edges;
   for (size_t i = 0; i < points.size(); ++i) {
@@ -222,7 +273,8 @@ template <class Triangle> J build(const J &part, V size, Triangle tri) {
       double low = std::min(left.front(), right.front()),
              high = std::max(left.back(), right.back());
       double a = arc * mid, da = arc * (r - l) / 2;
-      V center{size[0] * mid, size[1] * (low + high) / 2, 0};
+      const double yMid = (low + high) / 2;
+      V center{size[0] * mid, size[1] * yMid, 0};
       V extent{size[0] * (r - l) / 2, size[1] * (high - low) / 2, half};
       if (arc) {
         center[0] = radius * cos(da) * sin(a);
@@ -230,9 +282,29 @@ template <class Triangle> J build(const J &part, V size, Triangle tri) {
         extent[0] = (radius + half) * sin(da);
         extent[2] = half * cos(da);
       }
-      boxes.push_back({{"center", center},
-                       {"half", extent},
-                       {"rot", Q{0, -sin(a / 2), 0, cos(a / 2)}}});
+      Q rotation{0, -sin(a / 2), 0, cos(a / 2)};
+      if (crownAngle || lean) {
+        Point quad[4] = {{l, left.front()}, {r, right.front()}, {r, right.back()}, {l, left.back()}};
+        V lo = vertex(quad[0], 0), hi = lo;
+        for (int iu = 0; iu <= 4; ++iu)
+          for (int iv = 0; iv <= 4; ++iv)
+            for (double z : {-half, half}) {
+              double u = iu / 4.0, v = iv / 4.0;
+              double y0 = (1 - u) * quad[0].y + u * quad[1].y;
+              double y1 = (1 - u) * quad[3].y + u * quad[2].y;
+              V point = vertex({(1 - u) * l + u * r, (1 - v) * y0 + v * y1}, z);
+              for (int k = 0; k < 3; ++k) {
+                lo[k] = std::min(lo[k], point[k]);
+                hi[k] = std::max(hi[k], point[k]);
+              }
+            }
+        center = scale(add(lo, hi), .5);
+        extent = scale(sub(hi, lo), .5);
+        for (double &h : extent)
+          h = std::max(h, .0005);
+        rotation = {0, 0, 0, 1};
+      }
+      boxes.push_back({{"center", center}, {"half", extent}, {"rot", rotation}});
     }
   }
   return boxes;

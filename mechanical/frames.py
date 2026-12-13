@@ -1,5 +1,5 @@
 """Rigid frames in meters. AssetStudio applies Euler rotations X, then Y, then Z."""
-from math import acos, asin, atan2, cos, degrees, hypot, isfinite, radians, sin, sqrt
+from math import acos, asin, atan2, cos, degrees, hypot, isfinite, radians, sin, sqrt, tan
 
 ZERO = (0., 0., 0.)
 X, Y, Z = (1., 0., 0.), (0., 1., 0.), (0., 0., 1.)
@@ -151,6 +151,18 @@ def profile_boxes(part):
     radius = width / (2 * sin(arc / 2)) if arc else 0
     if arc and radius <= half:
         raise ValueError("Profile thickness reaches bend centre")
+    crown_deg = scalar(part.get("crown_deg", 0))
+    lean_deg = scalar(part.get("lean_deg", 0))
+    if not 0 <= crown_deg <= 180:
+        raise ValueError("crown_deg must be 0 to 180")
+    if abs(lean_deg) > 60:
+        raise ValueError("lean_deg must be -60 to 60")
+    crown = radians(crown_deg)
+    crown_radius = height / (2 * sin(crown / 2)) if crown else 0
+    if crown and crown_radius <= half:
+        raise ValueError("Crown reaches the bend centre")
+    lean = tan(radians(lean_deg)) * height
+    crown_shift = -crown_radius * (1 - cos(crown / 2)) / 2 if crown else 0
     points = _outline(part)
     cuts = [p[0] for p in points]
     for i in range(1, spans):
@@ -207,6 +219,7 @@ def profile_boxes(part):
             right_ys = seam(right, y_at(active[j], right), y_at(active[j + 1], right))
             low = min(left_ys[0], right_ys[0])
             high = max(left_ys[-1], right_ys[-1])
+            y_mid = (low + high) / 2
             if high - low <= 1e-9 or right - left <= 1e-9:
                 continue
             a = arc * mid
@@ -220,6 +233,37 @@ def profile_boxes(part):
                 extent[0] = (radius + half) * sin(da)
                 extent[2] = half * cos(da)
                 rot = [0, -sin(a / 2), 0, cos(a / 2)]
+            if crown or lean:
+                def place(u, v, thick):
+                    x = (1 - u) * left + u * right
+                    y0 = (1 - u) * left_ys[0] + u * right_ys[0]
+                    y1 = (1 - u) * left_ys[-1] + u * right_ys[-1]
+                    py = (1 - v) * y0 + v * y1
+                    tuck = (py + .5) * lean
+                    if not crown:
+                        if not arc:
+                            return (width * x, height * py, thick + tuck)
+                        return ((radius - thick) * sin(x * arc), height * py,
+                                -(radius - thick) * cos(x * arc) - z_center + tuck)
+                    theta = x * arc
+                    phi = py * crown
+                    px = radius * sin(theta) if arc else width * x
+                    yy = crown_radius * sin(phi)
+                    sag = -crown_radius * (cos(phi) - cos(crown / 2)) - crown_shift + tuck
+                    across = (width, 0, 0)
+                    along = (0, crown_radius * cos(phi), crown_radius * sin(phi))
+                    if arc:
+                        sag -= radius * (cos(theta) - cos(arc / 2))
+                        across = (radius * cos(theta), 0, radius * sin(theta))
+                    normal = unit(cross(across, along))
+                    return tuple(p + n * thick for p, n in zip((px, yy, sag), normal))
+                samples = [place(iu / 4, iv / 4, thick)
+                           for iu in range(5) for iv in range(5) for thick in (-half, half)]
+                lo = [min(p[k] for p in samples) for k in range(3)]
+                hi = [max(p[k] for p in samples) for k in range(3)]
+                center = [(a + b) / 2 for a, b in zip(lo, hi)]
+                extent = [max(.0005, (b - a) / 2) for a, b in zip(lo, hi)]
+                rot = [0, 0, 0, 1]
             boxes.append(dict(center=center, half=extent, rot=rot))
             if len(boxes) > 256:
                 raise ValueError("Too many profile boxes; simplify or set collision_boxes")
@@ -280,6 +324,15 @@ def clearance_size(part):
         raise ValueError("section reaches the bend centre")
     span = 2 * (radius + half) * sin(angle)
     depth = radius + half - (radius - half) * cos(angle)
+    crown_deg = scalar(part.get("crown_deg", 0))
+    if crown_deg:
+        if not 0 < crown_deg <= 180:
+            raise ValueError("crown_deg must be 0 to 180")
+        bow = radians(crown_deg) / 2
+        bow_radius = y / (2 * sin(bow))
+        if bow_radius <= z / 2:
+            raise ValueError("Crown reaches the bend centre")
+        depth += bow_radius * (1 - cos(bow))
     return (span, y, depth) if plate else (x, span, depth)
 
 
