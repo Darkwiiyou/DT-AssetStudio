@@ -72,7 +72,7 @@ $bin = if (Test-Path .\AssetTool.exe) { "." } else { ".\release" }
 & "$bin\AssetStudio.exe" --render model.asset.json .\build\model\preview.bmp catalog
 ```
 
-`check` reports triangle counts, collision fit and the box budget as JSON. Review `fit` and any `warnings` before exporting. The export filenames use the model's internal ID. A new project produces `untitled.mesh` and `untitled.collision.json`. Open `preview.bmp` to inspect the result.
+`check` reports triangle counts, collision fit and the box budget as JSON. `bounds` prints the world envelope and each part's posed size. `interference` lists colliding parts whose boxes interpenetrate. Review `fit` and any `warnings` before exporting. The export filenames use the model's internal ID. A new project produces `untitled.mesh` and `untitled.collision.json`. Open `preview.bmp` to inspect the result.
 
 See the [geometry guide](AUTHORING.md) and [asset schema](asset.schema.json) for the file format. [CLI agent instructions](AGENTS.md) cover editing and verification.
 
@@ -98,3 +98,7 @@ python package_parts.py
 The first command rebuilds both tools and runs the editor, file watcher, CLI, assembly and native export tests. The image draft test uses a local fixture. The second command extracts a temporary kit, checks the catalog, exports every bundled preview and verifies a desktop capture before writing `dist/AssetStudio-Parts.zip`. In the full mod workspace it uses the shared `Releases` folder. Use `--out path\kit.zip` to choose a destination. To check an extracted kit, run `python tests/verify.py "path\to\kit"`.
 
 C++ sources live in `src`, and regression tests live in `tests`. The build includes Dear ImGui 1.93.2 WIP and nlohmann/json 3.11.2. Third-party notices are in `vendor` in the source and `licenses` in the kit. Only the optional `mechanical/model_cylinder.py` adapter for external model generators requires NumPy and SciPy.
+
+## Where to put new assets
+
+Keep this tree for the editor and shared templates. Put **all new** machine and attachment projects in the sibling [Assets](../Assets/README.md) folder — one subdirectory per project — not under `AssetStudio/`.

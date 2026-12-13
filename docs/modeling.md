@@ -32,7 +32,20 @@ A photograph has no scale. Take one dimension from a specification or a tape mea
 3. Only then add the features that explain the machine: panel breaks, recesses, glazing, exposed cutting edges, the joints the operator looks at.
 4. Spend geometry where the game's lighting will show it. Faceted silhouettes and broad panels read better at shop-thumbnail size than dense bolts.
 
-The Dirt Town look is broad panels, graphite trim, dark running gear, muted cab glass and exposed steel on wear surfaces. The palette tokens are `industrial_yellow`, `graphite`, `track_steel`, `rubber`, `glass_blue`, `cab_navy`, `timber`, `worn_edge`, `feeder_green` and `primer_red`. Use colour to separate function — a yellow body with graphite running gear and a grey wear strip — not to decorate individual bolts.
+The Dirt Town look is broad panels, graphite trim, dark running gear, muted cab glass and exposed steel on wear surfaces. Use colour to separate function — a yellow body with graphite running gear and a grey wear strip — not to decorate individual bolts.
+
+| Material | RGB |
+| --- | --- |
+| `industrial_yellow` | 224, 158, 26 |
+| `graphite` | 56, 61, 65 |
+| `track_steel` | 77, 81, 82 |
+| `rubber` | 40, 43, 42 |
+| `glass_blue` | 94, 128, 139 |
+| `cab_navy` | 34, 47, 69 |
+| `timber` | 146, 106, 67 |
+| `worn_edge` | 157, 158, 150 |
+| `feeder_green` | 67, 113, 71 |
+| `primer_red` | 145, 65, 49 |
 
 ## Choose a shape per part
 
@@ -40,10 +53,10 @@ The Dirt Town look is broad panels, graphite trim, dark running gear, muted cab 
 | --- | --- | --- |
 | `box` | Panels, plates, beams, tyres without detail, most of the machine. | A box always fills its interior. Two parts are better than one box that bridges an opening. |
 | `profile_plate` | [Notched brackets, arches and tapered guards](../examples/profile_plates.asset.json). Mix straight and curved edges, then leave the piece flat or bend it. | One closed perimeter, no holes. Check the fitted boxes along angles and curves. |
-| `cylinder` | Pins, hubs, exhaust stacks, drums, pipe. The shaft runs along local Y. | Flat ends are open to interpretation; cap them with a thin box if the end is visible. |
+| `cylinder` | Pins, hubs, exhaust stacks, drums, pipe. The shaft runs along local Y. Rotate 90° about Z for a shaft along X, or 90° about X for a shaft along Z. | Flat ends are open to interpretation; cap them with a thin box if the end is visible. |
 | `wedge` | Blade mouldboards, chute floors, dozer cutting edges, sloped hoods. The high edge is at −Z and it slopes toward +Z. | A wedge has no thickness unless the size gives it one. |
 | `bent_plate` | Fenders, windshields, hood crowns, hopper or mouldboard skins. Size is chord, height, thickness; `arc_deg` bends about Y with the concave face toward +Z. | Half the thickness must be smaller than the mid-surface radius. Default collision is one box per arc facet. |
-| `tube_bend` | Handrail elbows, exhaust bends, decorative hose runs. Size is tube diameter, bend radius, diameter; `arc_deg` sweeps in the YZ plane. | Bend radius must clear the tube. New editor parts default to `collision: false`. |
+| `tube_bend` | Handrail elbows, exhaust bends, decorative hose runs. Size is tube diameter, bend radius, and the same diameter again. At identity the chord runs along Y and the bow is toward −Z. | The mesh uses the first diameter. A 90° rotation about X turns the chord onto Z. Bend radius must clear the tube. New editor parts default to `collision: false`. |
 | `mesh` | Only what the primitives cannot express: a curved casting, a grille, a specific profile. | Vertices live inside the unit cube (−0.5 to +0.5) and are scaled by size. Triangles are zero-based and counterclockwise seen from outside. Normals are flat, so smooth shading is not available. |
 
 Prefer `bent_plate` or `tube_bend` over a hand-built mesh when a constant-thickness panel or circular elbow is enough. An indexed mesh is cheap to get wrong and expensive to debug. Model it in the unit cube, check the winding on the faces the player sees, and keep the triangle count for the parts that carry the silhouette.
@@ -61,7 +74,7 @@ Prefer `bent_plate` or `tube_bend` over a hand-built mesh when a constant-thickn
 Curved parts use a chain of oriented boxes when collision is enabled. Other parts start with one oriented box that follows the part and its parents.
 
 - A part that wraps an opening — bucket mouth, hopper throat, ring eye, grab — needs `collision_boxes` with several smaller boxes, or it needs to be split into parts.
-- Decorative trim, windows, mirrors, handrails and bolts should not collide. Set `collision` to false rather than authoring a box you do not want.
+- Omitted `collision` means true. Decorative trim, windows, mirrors, handrails and bolts should not collide, so set `collision` to false on those parts rather than authoring a box you do not want.
 - Resize the boxes when you resize the mesh. A fitted box list does not rescale itself.
 - Round and sloped parts still get box proxies in this format. A cylinder's collision is a box; accept that, or split it so the box is small enough to be honest.
 
@@ -73,7 +86,7 @@ Aim for boxes that describe the load path — blade, arms, chassis, running gear
 | --- | --- | --- |
 | Parts per project | 768 | A detailed machine lands well under this; a scene of several machines does not. |
 | Triangles per project | 32,768 | Indexed meshes are the usual cause. A 500-triangle grille is fine; ten of them are not. |
-| Boxes per rigid body | 32 | Applied when the asset is converted into a vehicle. `check` reports `box_budget` before that happens. |
+| Boxes per rigid body | 32 | `check` reports `box_budget` for the fullest body. Without `body` fields the whole file is one body. With them, `body_budgets` is the per-body split native export enforces. |
 | Parts in an inspection scene | 1,536 | Desktop-only coupled inspection, set by `inspection_scene`. |
 | Triangles in an inspection scene | 65,536 | Same document. |
 

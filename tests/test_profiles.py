@@ -11,6 +11,7 @@ import unittest
 from support import TOOL
 import assembly
 import export
+import frames
 
 
 class Profiles(unittest.TestCase):
@@ -81,6 +82,27 @@ class Profiles(unittest.TestCase):
             self.assertLess(math.dist(local["center"], actual["at"]), 1e-8)
         self.part["collision_boxes"] = [dict(center=[0,0,0], half=[1,1,1])]
         self.assertEqual(self.solid()[1][0]["half"], [1,1,1])
+
+    def test_notch_clearance_matches_compiler_boxes(self):
+        self.part.update(size=[1, 1, .04], outline=[[0, 0], [4, 0], [4, 1], [2, 1],
+                                                    [2, 3], [4, 3], [4, 4], [0, 4]])
+        self.file.write_text(json.dumps(self.doc))
+        self.tool("export", self.file, self.root)
+        compiled = json.loads((self.root/"untitled.collision.json").read_text())
+        local = frames.profile_boxes(self.part)
+        self.assertEqual(len(compiled), len(local))
+        for actual, expected in zip(compiled, local):
+            self.assertLess(math.dist(actual["center"], expected["center"]), 1e-8)
+            self.assertLess(math.dist(actual["half"], expected["half"]), 1e-8)
+            self.assertGreater(abs(sum(x*y for x, y in zip(actual["rot"], expected["rot"]))), 1-1e-8)
+        notch = dict(shape="box", position=[.25, 0, 0], rotation=[0, 0, 0], size=[.04, .04, .04])
+        solid = dict(shape="box", position=[0, -.4, 0], rotation=[0, 0, 0], size=[.04, .04, .04])
+        self.assertGreater(frames.projection_gap(self.part, notch), .2)
+        self.assertLess(frames.projection_gap(self.part, solid), 0)
+        turned = dict(self.part, rotation=[25, 40, 15])
+        world = frames.point(frames.local_frame(turned), notch["position"])
+        aimed = dict(notch, position=list(world), rotation=turned["rotation"])
+        self.assertGreater(frames.projection_gap(turned, aimed), .2)
 
     def test_invalid(self):
         for bad in [dict(outline=[]), dict(outline=[[0,0],[1,1],[1,0],[0,1]]),

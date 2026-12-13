@@ -48,6 +48,15 @@ struct Drive{
     }
 };
 inline bool key(int vk){return (GetAsyncKeyState(vk)&0x8000)!=0;}
+inline bool owns(const J &doc){
+    if(doc.value("drive",std::string())=="trax")return true;
+    const auto id=doc.value("id",std::string());
+    return id=="trax_blade"||id=="trax_bucket";
+}
+inline bool blade(const J &doc){
+    if(doc.value("implement",std::string())=="blade")return true;
+    return doc.value("id",std::string())=="trax_blade";
+}
 inline Input read(){
     Input u;
     XINPUT_STATE state{};

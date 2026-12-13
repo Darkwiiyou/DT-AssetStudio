@@ -45,7 +45,7 @@ struct Ref {
         if (done)
           CoUninitialize();
       }
-    } release{SUCCEEDED(init)};
+    } release{init == S_OK};
     ComPtr<IWICImagingFactory> fac;
     ComPtr<IWICBitmapDecoder> dec;
     ComPtr<IWICBitmapFrameDecode> frame;
@@ -250,7 +250,7 @@ struct Studio {
     doc = std::move(value);
     model = std::move(next);
     driving=false; inspection=0; moving={}; groups.clear();
-    isBlade=doc["id"]=="trax_blade"; isTrax=isBlade || doc["id"]=="trax_bucket";
+    isBlade=trax::blade(doc); isTrax=trax::owns(doc);
     if(isTrax) for(const auto &p:doc["parts"]) groups.push_back(p.value("rig_group",std::string("frame")));
     selected = std::clamp(selected, 0, int(doc["parts"].size()) - 1);
     dirty = true;
@@ -916,6 +916,9 @@ struct Studio {
             commit(j);
           }
         }
+        if (tube && std::fabs(v[0] - v[2]) > 1e-4)
+          ImGui::TextWrapped(
+              "Diameter follows the first size value. The third value differs and is unused until the diameter is edited.");
         continue;
       }
       if (ImGui::DragFloat3(key, a, strcmp(key, "rotation") ? .025f : 1.f)) {
@@ -928,13 +931,22 @@ struct Studio {
       p["collision"] = coll;
       commit(j);
     }
-    if (p.contains("collision_boxes"))
+    if (p.contains("collision_boxes")) {
       ImGui::Text("%zu fitted boxes", p["collision_boxes"].size());
+      if (p["collision_boxes"].size() > 32)
+        ImGui::TextWrapped(
+            "This part has %zu boxes. One rigid body allows 32.",
+            p["collision_boxes"].size());
+    }
     else if (coll && (plate || tube)) {
       auto count = std::count_if(
           model.boxes.begin(), model.boxes.end(),
           [&](const J &box) { return box.at("part") == current; });
       ImGui::Text("%d automatic boxes", int(count));
+      if (count > 32)
+        ImGui::TextWrapped(
+            "This part has %d boxes. One rigid body allows 32, so simplify the outline or replace them with fewer collision boxes.",
+            int(count));
     }
     if (ImGui::TreeNode("Mesh and document source")) {
       if (reloadText) {

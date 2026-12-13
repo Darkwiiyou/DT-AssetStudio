@@ -28,7 +28,7 @@ python $tool inspect lift.assembly.json
 python $tool sweep lift.assembly.json --steps 21
 ```
 
-`new` creates a frame and a sliding plate with two aligned pin sockets. `insert` mounts a catalog template between them. `inspect` prints the accepted parameters, current values, authored and generated sockets, and the bodies involved. `sweep` samples the control range.
+`new` creates a frame and a sliding plate with two aligned pin sockets. `insert` mounts a catalog template between them. `inspect` prints the accepted parameters, current values, authored and generated sockets, and the bodies involved. `sweep` samples the control range. The same starter, with one `pinned-cylinder@1` already inserted, is [mechanical/examples/pinned-cylinder.assembly.json](../mechanical/examples/pinned-cylinder.assembly.json).
 
 A sweep failure is a real result: it names the pose and the offending component. Short stroke, chamber bottoming, eye-to-gland interference and insufficient pin engagement are reported in millimetres. Fix the mount, the dimensions or the geometry, then sweep again — not just the failing pose, the whole range.
 

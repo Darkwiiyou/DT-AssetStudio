@@ -2,7 +2,9 @@
 // resolved assembly.
 #pragma once
 #include "part_browser.hpp"
+#include <atomic>
 #include <chrono>
+#include <functional>
 #include <future>
 #include <shlobj.h>
 
@@ -33,6 +35,11 @@ using Args = std::vector<std::wstring>;
 
 struct Workspace {
   fs::path folder, bin;
+  mutable std::atomic<HANDLE> active{nullptr};
+  void cancel() const {
+    if (HANDLE running = active.load())
+      TerminateProcess(running, 1);
+  }
   void init() {
     if (!folder.empty())
       return;
@@ -93,7 +100,9 @@ struct Workspace {
       CloseHandle(startup.hStdInput);
     require(ok, "Could not start Python");
     CloseHandle(child.hThread);
+    active.store(child.hProcess);
     WaitForSingleObject(child.hProcess, INFINITE);
+    active.store(nullptr);
     DWORD status = 1;
     GetExitCodeProcess(child.hProcess, &status);
     CloseHandle(child.hProcess);
@@ -132,7 +141,7 @@ inline fs::path outputFolder() {
       }
     }
   }
-  if (SUCCEEDED(init))
+  if (init == S_OK)
     CoUninitialize();
   return selected;
 }
@@ -244,6 +253,11 @@ struct Editor {
   unsigned long long nextPoseRefresh = 0;
   std::vector<std::string> undo, redo;
   std::future<Result> pending;
+  std::function<void(Result)> finish;
+  J pendingMeta;
+  bool pendingHistory = false;
+  std::string pendingCandidate;
+  std::function<void()> pendingAfter;
   J parameterValues, selectedSpec, driveNames, editableSockets;
   PartBrowser browser;
   Studio catalogPreview;
@@ -263,6 +277,7 @@ struct Editor {
   bool draft = false, havePreview = false, showSockets = true,
        editInstance = false;
   bool dirty() const { return draft || source != disk; }
+  ~Editor() { work.cancel(); }
   fs::path stage() const { return work.folder / L"edit.json"; }
   fs::path proposed() const { return work.folder / L"proposed.json"; }
   void snapshot(const std::string &s) { atomic(stage(), s); }
@@ -310,45 +325,44 @@ struct Editor {
         }
     }
   }
-  void refreshPose(bool fit, const std::map<std::string, float> &poseControls) {
-    const auto model = work.folder / L"preview.json",
-               detail = work.folder / L"resolved.json";
-    fs::remove(model);
-    fs::remove(detail);
-    Args args = {L"resolve",      stage().wstring(), L"--asset-out",
-                 model.wstring(), L"--out",          detail.wstring()};
-    for (const auto &[name, value] : poseControls) {
-      args.push_back(L"--control");
-      args.push_back(wide(name) + L"=" + std::to_wstring(value));
-    }
-    auto result = work.mech(args);
-    require(fs::is_regular_file(detail) && fs::is_regular_file(model),
-            result.output.empty() ? "Unable to resolve the mechanical pose"
-                                  : result.output);
-    auto resolved = J::parse(read(detail));
-    auto anchors = chainMarkers(resolved);
-    auto pins = std::move(resolved.at("sockets"));
-    auto doc = J::parse(read(model));
-    const bool visible = !doc.at("parts").empty();
-    if (visible) {
-      preview.set(std::move(doc), false);
-      preview.fitNextViewport = fit;
-    }
-    sockets = std::move(pins);
-    mountedChains = std::move(anchors);
-    havePreview = visible;
-    notice = result.code ? result.output : "";
+  void launch(const char *status, std::function<Result()> task,
+              std::function<void(Result)> done) {
+    require(!pending.valid(), "A mechanical command is still running");
+    notice = status;
+    finish = std::move(done);
+    pending = std::async(std::launch::async, std::move(task));
   }
-  void apply(const std::string &candidate, bool history) {
-    work.init();
-    snapshot(candidate);
+  void finishPending() {
+    if (!pending.valid() ||
+        pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+      return;
+    Result result{1, {}};
     try {
-      auto meta = J::parse(
-          Workspace::checked(work.mech({L"inspect", stage().wstring()})));
-      std::map<std::string, float> next;
+      result = pending.get();
+    } catch (const std::exception &error) {
+      finish = nullptr;
+      notice = error.what();
+      return;
+    }
+    auto done = std::move(finish);
+    finish = nullptr;
+    try {
+      if (done)
+        done(std::move(result));
+      else
+        notice = (result.code ? "Failed\n" : "Passed\n") + result.output;
+    } catch (const std::exception &error) {
+      notice = error.what();
+    }
+  }
+  void commitApply() {
+    try {
+      auto meta = std::move(pendingMeta);
+      auto candidate = pendingCandidate;
+      const bool history = pendingHistory;
+      auto next = std::map<std::string, float>{};
       for (const std::string name : meta.at("controls"))
         next[name] = controls.count(name) ? controls.at(name) : 0.f;
-      refreshPose(!havePreview, next);
       if (history && !source.empty() && candidate != source) {
         if (undo.size() >= 50)
           undo.erase(undo.begin());
@@ -379,27 +393,95 @@ struct Editor {
         editInstance = false;
         selectTemplate(templateId);
       }
+      auto after = std::move(pendingAfter);
+      pendingAfter = nullptr;
+      if (after)
+        after();
     } catch (...) {
+      pendingAfter = nullptr;
       if (!source.empty())
         snapshot(source);
       throw;
     }
   }
-  void open(const fs::path &p) {
+  void startResolve(bool fit, std::map<std::string, float> poseControls,
+                    std::function<void()> after = {}) {
+    const auto model = work.folder / L"preview.json";
+    const auto detail = work.folder / L"resolved.json";
+    fs::remove(model);
+    fs::remove(detail);
+    Args args = {L"resolve",      stage().wstring(), L"--asset-out",
+                 model.wstring(), L"--out",          detail.wstring()};
+    for (const auto &[name, value] : poseControls) {
+      args.push_back(L"--control");
+      args.push_back(wide(name) + L"=" + std::to_wstring(value));
+    }
+    launch("Resolving pose...", [this, args] { return work.mech(args); },
+           [this, fit, model, detail, after](Result result) {
+             require(result.code == 0 && fs::is_regular_file(detail) &&
+                         fs::is_regular_file(model),
+                     result.output.empty()
+                         ? "Unable to resolve the mechanical pose"
+                         : result.output);
+             auto resolved = J::parse(read(detail));
+             auto anchors = chainMarkers(resolved);
+             auto pins = std::move(resolved.at("sockets"));
+             auto doc = J::parse(read(model));
+             const bool visible = !doc.at("parts").empty();
+             if (visible) {
+               preview.set(std::move(doc), false);
+               preview.fitNextViewport = fit;
+             }
+             sockets = std::move(pins);
+             mountedChains = std::move(anchors);
+             havePreview = visible;
+             notice.clear();
+             if (after)
+               after();
+           });
+  }
+  void apply(const std::string &candidate, bool history,
+             std::function<void()> after = {}) {
+    work.init();
+    snapshot(candidate);
+    launch("Checking assembly...",
+           [this] { return work.mech({L"inspect", stage().wstring()}); },
+           [this, candidate, history, after](Result result) {
+             try {
+               pendingMeta = J::parse(Workspace::checked(result));
+               pendingHistory = history;
+               pendingCandidate = candidate;
+               pendingAfter = after;
+               std::map<std::string, float> next;
+               for (const std::string name : pendingMeta.at("controls"))
+                 next[name] = controls.count(name) ? controls.at(name) : 0.f;
+               startResolve(!havePreview, next, [this] { commitApply(); });
+             } catch (...) {
+               pendingAfter = nullptr;
+               if (!source.empty())
+                 snapshot(source);
+               throw;
+             }
+           });
+  }
+  void open(const fs::path &p, std::function<void()> extra = {}) {
     if (p.empty())
       return;
     auto bytes = read(p);
-    apply(bytes, false);
-    browser.open = false;
-    path = p;
-    disk = bytes;
-    undo.clear();
-    redo.clear();
-    preview.fitNextViewport = true;
-    if (!info.at("instances").empty()) {
-      editInstance = true;
-      selectInstance(info.at("instances").at(0));
-    }
+    apply(bytes, false, [this, p, bytes, extra] {
+      browser.open = false;
+      path = p;
+      disk = bytes;
+      undo.clear();
+      redo.clear();
+      preview.fitNextViewport = true;
+      if (!info.at("instances").empty()) {
+        editInstance = true;
+        selectInstance(info.at("instances").at(0));
+      }
+      if (extra)
+        extra();
+    });
   }
   void importGeometry(const J &asset) {
     std::set<std::string> identifiers;
@@ -428,31 +510,35 @@ struct Editor {
       part["rotation"] = J{0, 0, 0};
       doc["parts"].push_back(part);
     }
-    apply(doc.dump(2) + "\n", false);
-    browser.open = false;
-    path.clear();
-    disk.clear();
-    undo.clear();
-    redo.clear();
-    preview.fitNextViewport = true;
+    apply(doc.dump(2) + "\n", false, [this] {
+      browser.open = false;
+      path.clear();
+      disk.clear();
+      undo.clear();
+      redo.clear();
+      preview.fitNextViewport = true;
+    });
   }
-  void create() {
+  void create(std::function<void()> extra = {}) {
     work.init();
     fs::remove(proposed());
-    Workspace::checked(work.mech({L"new", proposed().wstring()}));
-    apply(read(proposed()), false);
-    browser.open = false;
-    path.clear();
-    disk.clear();
-    undo.clear();
-    redo.clear();
-    preview.fitNextViewport = true;
+    launch("Creating assembly...",
+           [this] { return work.mech({L"new", proposed().wstring()}); },
+           [this, extra](Result result) {
+             Workspace::checked(result);
+             apply(read(proposed()), false, [this, extra] {
+               browser.open = false;
+               path.clear();
+               disk.clear();
+               undo.clear();
+               redo.clear();
+               preview.fitNextViewport = true;
+               if (extra)
+                 extra();
+             });
+           });
   }
-  bool save(fs::path output) {
-    if (output.empty())
-      return false;
-    if (draft)
-      apply(sourceText.data(), true);
+  void writeSave(const fs::path &output) {
     if (output == path && fs::exists(path))
       require(read(path) == disk,
               "Assembly changed on disk. Reopen or Save as.");
@@ -460,6 +546,16 @@ struct Editor {
     path = output;
     disk = source;
     notice = "Saved " + displayPath(path);
+  }
+  bool save(fs::path output) {
+    if (output.empty())
+      return false;
+    if (draft) {
+      auto text = std::string(sourceText.data());
+      apply(text, true, [this, output] { writeSave(output); });
+      return true;
+    }
+    writeSave(output);
     return true;
   }
   void travel(bool back) {
@@ -467,9 +563,11 @@ struct Editor {
     if (stack.empty())
       return;
     auto value = stack.back(), prior = source;
-    apply(value, false);
-    stack.pop_back();
-    (back ? redo : undo).push_back(prior);
+    apply(value, false, [this, back, prior] {
+      auto &done = back ? undo : redo;
+      done.pop_back();
+      (back ? redo : undo).push_back(prior);
+    });
   }
   void instanceAction(bool detach) {
     std::string id = editInstance ? instanceId : std::string(newId);
@@ -526,33 +624,48 @@ struct Editor {
     args.push_back(L"--out");
     args.push_back(proposed().wstring());
     fs::remove(proposed());
-    Workspace::checked(work.mech(args));
-    auto result = read(proposed());
-    apply(result, true);
-    editInstance = true;
-    selectInstance(id);
+    launch(detach ? "Detaching part..." : "Inserting part...",
+           [this, args] { return work.mech(args); },
+           [this, id](Result result) {
+             Workspace::checked(result);
+             apply(read(proposed()), true, [this, id] {
+               editInstance = true;
+               selectInstance(id);
+             });
+           });
+  }
+  void beginExport() {
+    auto target = outputFolder();
+    if (target.empty())
+      return;
+    auto argv = Args{path.wstring(), target.wstring(), L"--asset-tool",
+                     (work.bin / L"AssetTool.exe").wstring()};
+    launch("Exporting native mesh and bindings...",
+           [this, argv] { return work.run(L"native/export.py", argv); },
+           nullptr);
   }
   void job(bool exportNative) {
-    if (exportNative) {
-      if (path.empty() || dirty()) {
-        if (!save(path.empty() ? choose(true) : path))
-          return;
-      }
-      auto target = outputFolder();
-      if (target.empty())
-        return;
-      auto argv = Args{path.wstring(), target.wstring(), L"--asset-tool",
-                       (work.bin / L"AssetTool.exe").wstring()};
-      pending = std::async(std::launch::async, [this, argv] {
-        return work.run(L"native/export.py", argv);
-      });
-    } else {
-      pending = std::async(std::launch::async, [this] {
-        return work.mech({L"sweep", stage().wstring()});
-      });
+    if (!exportNative) {
+      launch("Sweeping mechanical travel...",
+             [this] { return work.mech({L"sweep", stage().wstring()}); },
+             nullptr);
+      return;
     }
-    notice = exportNative ? "Exporting native mesh and bindings..."
-                          : "Sweeping mechanical travel...";
+    if (path.empty() || dirty()) {
+      auto output = path.empty() ? choose(true) : path;
+      if (output.empty())
+        return;
+      auto saved = [this, output] {
+        writeSave(output);
+        beginExport();
+      };
+      if (draft)
+        apply(std::string(sourceText.data()), true, saved);
+      else
+        saved();
+      return;
+    }
+    beginExport();
   }
   void beginMount(const std::string &role) {
     newSocketRole = role;
@@ -582,12 +695,13 @@ struct Editor {
                               {"axis", newSocketAxis}});
     auto chosen = mounts, values = parameterValues, names = driveNames;
     const auto role = newSocketRole;
-    apply(doc.dump(2) + "\n", true);
-    mounts = std::move(chosen);
-    mounts[role] = id;
-    parameterValues = std::move(values);
-    driveNames = std::move(names);
-    newSocketRole.clear();
+    apply(doc.dump(2) + "\n", true, [this, chosen, values, names, role, id] {
+      mounts = chosen;
+      mounts[role] = id;
+      parameterValues = values;
+      driveNames = names;
+      newSocketRole.clear();
+    });
   }
   void mountPicker() {
     if (!mounts.is_object())
@@ -782,17 +896,23 @@ struct Editor {
         (*socket)["body"] = socketBody;
         (*socket)["position"] = socketPosition;
         (*socket)["axis"] = socketAxis;
-        apply(doc.dump(2) + "\n", true);
-        socketId = id;
+        apply(doc.dump(2) + "\n", true, [this, id] { socketId = id; });
       });
   }
   char presetName[64] = "shop-cylinder@1";
   void makePreset() {
     fs::remove(proposed());
-    Workspace::checked(
-        work.mech({L"preset", stage().wstring(), wide(instanceId),
-                   wide(presetName), L"--out", proposed().wstring()}));
-    apply(read(proposed()), true);
+    auto id = instanceId;
+    auto name = std::string(presetName);
+    launch("Saving preset...",
+           [this, id, name] {
+             return work.mech({L"preset", stage().wstring(), wide(id),
+                               wide(name), L"--out", proposed().wstring()});
+           },
+           [this](Result result) {
+             Workspace::checked(result);
+             apply(read(proposed()), true);
+           });
   }
   void exportPreset(const std::string &key, const fs::path &target) {
     if (target.empty())
@@ -800,40 +920,58 @@ struct Editor {
     require(path.empty() || !fs::exists(path) || !fs::exists(target) ||
                 !fs::equivalent(path, target),
             "Choose a separate preset file to keep your assembly source.");
-    Workspace::checked(work.mech({L"export-preset", stage().wstring(),
-                                  wide(key), L"--out", target.wstring()}));
-    notice = "Saved " + key + " to " + displayPath(target);
+    launch("Exporting preset...",
+           [this, key, target] {
+             return work.mech({L"export-preset", stage().wstring(), wide(key),
+                               L"--out", target.wstring()});
+           },
+           [this, key, target](Result result) {
+             Workspace::checked(result);
+             notice = "Saved " + key + " to " + displayPath(target);
+           });
   }
   void importPreset(const fs::path &file) {
     if (file.empty())
       return;
     auto old = info.at("templates");
     fs::remove(proposed());
-    Workspace::checked(
-        work.mech({L"import-preset", stage().wstring(), file.wstring(),
-                   L"--out", proposed().wstring()}));
-    apply(read(proposed()), true);
-    for (const auto &row : info.at("templates").items()) {
-      if (!old.contains(row.key())) {
-        editInstance = false;
-        selectTemplate(row.key());
-        notice = "Imported " + row.key() +
-                 ". Choose the mount sockets and insert the part.";
-        return;
-      }
-    }
-    notice = "This template revision is already available.";
+    launch("Importing preset...",
+           [this, file] {
+             return work.mech({L"import-preset", stage().wstring(),
+                               file.wstring(), L"--out", proposed().wstring()});
+           },
+           [this, old](Result result) {
+             Workspace::checked(result);
+             apply(read(proposed()), true, [this, old] {
+               for (const auto &row : info.at("templates").items()) {
+                 if (!old.contains(row.key())) {
+                   editInstance = false;
+                   selectTemplate(row.key());
+                   notice = "Imported " + row.key() +
+                            ". Choose the mount sockets and insert the part.";
+                   return;
+                 }
+               }
+               notice = "This template revision is already available.";
+             });
+           });
   }
   void loadCatalog() {
     work.init();
-    auto catalog = J::parse(Workspace::checked(work.mech({L"catalog"})));
-    browser.shipped = catalog.at("templates");
-    browser.packErrors = catalog.value("pack_errors", J::object());
-    require(!browser.shipped.empty(), "Template catalog is empty");
+    launch("Loading part catalog...",
+           [this] { return work.mech({L"catalog"}); }, [this](Result result) {
+             auto catalog = J::parse(Workspace::checked(result));
+             browser.shipped = catalog.at("templates");
+             browser.packErrors = catalog.value("pack_errors", J::object());
+             require(!browser.shipped.empty(), "Template catalog is empty");
+             notice.clear();
+           });
   }
   void usePart(const std::string &key) {
-    if (source.empty())
-      create();
+    if (source.empty()) {
+      create([this, key] { usePart(key); });
+      return;
+    }
     selectTemplate(key);
     editInstance = false;
     newSocketRole.clear();
@@ -860,63 +998,74 @@ struct Editor {
   }
   void openExample(const fs::path &example, const std::string &partKey = {}) {
     require(!example.empty(), "No example is packaged for this part");
-    open(example);
-    for (const auto &row : info.at("instance_details").items())
-      if (row.value().at("template") == partKey) {
-        editInstance = true;
-        selectInstance(row.key());
-        break;
-      }
-    path.clear();
-    disk.clear();
-    browser.open = false;
+    open(example, [this, partKey] {
+      for (const auto &row : info.at("instance_details").items())
+        if (row.value().at("template") == partKey) {
+          editInstance = true;
+          selectInstance(row.key());
+          break;
+        }
+      path.clear();
+      disk.clear();
+      browser.open = false;
+    });
   }
   void showCatalogGeometry(const fs::path &example, const std::string &key,
                            const J &spec) {
     if (previewFamilyId != key) {
+      if (pending.valid())
+        return;
       previewFamilyId = key;
       catalogGeometry = false;
       catalogChains.clear();
       previewError.clear();
-      try {
-        auto file = work.folder / L"catalog-preview.json";
-        fs::remove(file);
-        bool nativeAnchor = spec.at("kind") == "native-chain-anchor";
-        auto result = work.mech({L"resolve", example.wstring(),
+      work.init();
+      auto file = work.folder / L"catalog-preview.json";
+      fs::remove(file);
+      bool nativeAnchor = spec.at("kind") == "native-chain-anchor";
+      auto kind = spec.at("kind").get<std::string>();
+      launch("Loading part preview...",
+             [this, example, file, nativeAnchor] {
+               return work.mech({L"resolve", example.wstring(),
                                  nativeAnchor ? L"--out" : L"--asset-out",
                                  file.wstring()});
-        require(fs::exists(file), result.output);
-        auto asset = J::parse(read(file));
-        if (nativeAnchor) {
-          catalogChains = chainMarkers(asset);
-          J geometry = std::move(asset.at("asset"));
-          asset = std::move(geometry);
-        }
-        std::string prefix;
-        auto document = J::parse(read(example));
-        std::string kind = spec.at("kind");
-        for (const auto &part : document.at("instances")) {
-          const auto revision = part.value("template", std::string());
-          if (revision == key || revision == kind + "@1") {
-            prefix = part.at("id").get<std::string>() + "_";
-            break;
-          }
-        }
-        if (!prefix.empty()) {
-          auto own = J::array();
-          for (const auto &part : asset.at("parts"))
-            if (part.at("id").get<std::string>().starts_with(prefix))
-              own.push_back(part);
-          if (!own.empty())
-            asset["parts"] = std::move(own);
-        }
-        catalogPreview.set(std::move(asset), false);
-        catalogPreview.readOnlyViewport = true;
-        catalogPreview.fitNextViewport = true;
-        catalogGeometry = true;
-      } catch (const std::exception &error) {
-        previewError = error.what();
-      }
+             },
+             [this, example, file, key, kind, nativeAnchor](Result result) {
+               try {
+                 require(result.code == 0 && fs::exists(file), result.output);
+                 auto asset = J::parse(read(file));
+                 if (nativeAnchor) {
+                   catalogChains = chainMarkers(asset);
+                   J geometry = std::move(asset.at("asset"));
+                   asset = std::move(geometry);
+                 }
+                 std::string prefix;
+                 auto document = J::parse(read(example));
+                 for (const auto &part : document.at("instances")) {
+                   const auto revision = part.value("template", std::string());
+                   if (revision == key || revision == kind + "@1") {
+                     prefix = part.at("id").get<std::string>() + "_";
+                     break;
+                   }
+                 }
+                 if (!prefix.empty()) {
+                   auto own = J::array();
+                   for (const auto &part : asset.at("parts"))
+                     if (part.at("id").get<std::string>().starts_with(prefix))
+                       own.push_back(part);
+                   if (!own.empty())
+                     asset["parts"] = std::move(own);
+                 }
+                 catalogPreview.set(std::move(asset), false);
+                 catalogPreview.readOnlyViewport = true;
+                 catalogPreview.fitNextViewport = true;
+                 catalogGeometry = true;
+                 notice.clear();
+               } catch (const std::exception &error) {
+                 previewError = error.what();
+                 notice = previewError;
+               }
+             });
     }
     if (catalogGeometry) {
       const auto origin = ImGui::GetCursorScreenPos();
@@ -934,6 +1083,8 @@ struct Editor {
       }
     } else if (!previewError.empty())
       ImGui::TextWrapped("%s", previewError.c_str());
+    else
+      ImGui::TextUnformatted("Loading part preview...");
   }
   void catalogPanel() {
     if (!triedCatalog) {
@@ -1181,17 +1332,13 @@ struct Editor {
     }
   }
   void draw(const J &openGeometry) {
+    finishPending();
     if (!notice.empty()) {
       ImGui::BeginChild("Mechanical results", {0, 72}, ImGuiChildFlags_Borders);
       ImGui::TextWrapped("%s", notice.c_str());
+      if (pending.valid() && ImGui::Button("Cancel"))
+        work.cancel();
       ImGui::EndChild();
-    }
-    if (pending.valid() && pending.wait_for(std::chrono::seconds(0)) ==
-                               std::future_status::ready) {
-      operate([&] {
-        auto r = pending.get();
-        notice = (r.code ? "Failed\n" : "Passed\n") + r.output;
-      });
     }
     bool busy = pending.valid();
     ImGui::BeginDisabled(busy);
@@ -1283,9 +1430,10 @@ struct Editor {
         preview.fitNextViewport = true;
       for (auto &[name, value] : controls) {
         bool changed = ImGui::SliderFloat(name.c_str(), &value, 0, 1);
-        if ((changed && GetTickCount64() >= nextPoseRefresh) ||
-            ImGui::IsItemDeactivatedAfterEdit()) {
-          operate([&] { refreshPose(false, controls); });
+        if (!pending.valid() &&
+            ((changed && GetTickCount64() >= nextPoseRefresh) ||
+             ImGui::IsItemDeactivatedAfterEdit())) {
+          startResolve(false, controls);
           nextPoseRefresh = GetTickCount64() + 125;
         }
       }

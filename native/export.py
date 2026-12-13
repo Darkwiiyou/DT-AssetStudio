@@ -127,7 +127,12 @@ def compile_part(part, tool, scratch, cache):
         if shape["shape"] in ("bent_plate", "tube_bend", "profile_plate"):
             # Curved size fields are not bounding dimensions. Keep the compiler's
             # local facet boxes (or the author's explicit replacement list).
-            boxes = json.loads((scratch/"piece.collision.json").read_text(encoding="utf8"))
+            facets = scratch/"piece.collision.json"
+            if not facets.is_file():
+                raise ValueError(
+                    f"{part['id']}: AssetTool emitted no facet collision boxes; "
+                    "rebuild it with python build.py or pass a current --asset-tool.")
+            boxes = json.loads(facets.read_text(encoding="utf8"))
         cache[key] = (data[start:split], data[split:], boxes)
     return cache[key]
 

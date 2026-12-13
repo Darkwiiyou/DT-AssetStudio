@@ -299,7 +299,7 @@ class Instance:
     def error(self,message):self.out["diagnostics"].append(dict(severity="error",instance=self.id,message=message))
     def part(self,key,socket,shape,size,pos,basis,material="industrial_yellow",collision=False,**extra):
         part=dict(id=self.name(key),shape=shape,size=list(size),position=list(pos),rotation=angles(basis),
-                  material=material,collision=collision,**extra)
+                  material=material,collision=collision,body=socket["body"],**extra)
         style=self.styles.get(key,{})
         if style.keys()-{"material","collision"}:raise ValueError("part overrides support material and collision")
         part.update(style);self.out["asset"]["parts"].append(part)
@@ -333,7 +333,7 @@ def resolve(doc,controls=None):
                           world_rotation=angles(f[1]),world_axis=list(mv(f[1],axis)))
     # Templates may publish additional sockets while resolving.
     for part in doc.get("parts",[]):
-        shape=part.copy();body=shape.pop("body")
+        shape=part.copy();body=shape["body"]
         if "parent" in shape:raise ValueError("mechanical source parts must use body ownership")
         pos,rot=compose(frames[body],local_frame(part))
         shape.update(position=list(pos),rotation=angles(rot))

@@ -1,6 +1,6 @@
 # The geometry editor
 
-`AssetStudio.exe` is a single window: a viewport on the left and the part inspector on the right. Every modeling control is visible; there are no hidden modes. Work in metres with X across, Y up and +Z forward.
+`AssetStudio.exe` is a single window: a viewport on the left and the part inspector on the right. Work in metres with X across, Y up and +Z forward. A document with `"drive": "trax"`, and the historical `trax_blade` and `trax_bucket` files, also shows **Start Trax test drive**. Other machines do not.
 
 ## Before you start
 
@@ -85,4 +85,4 @@ The same panel shows the entire document as JSON. **Apply JSON** validates and l
 4. Add a part with **Add box**, rename it, set a material and parent it to `chassis`.
 5. **Export DIGM mesh + collision** into a folder of its own, then run `AssetTool.exe check` on the JSON before you go further.
 
-Headless capture uses the same editor: `AssetStudio.exe --render FILE preview.bmp [catalog|catalog-rear|catalog-overhead]` writes one frame, and `--render FILE view.bmp` without a preset frames the assembled bounds. `--watch-pose FILE` follows an external rig preview without adding animation frames to the edit history.
+Headless capture uses the same editor: `AssetStudio.exe --render FILE preview.bmp VIEW` writes one frame. `catalog`, `catalog-rear` and `catalog-overhead` fit the assembled bounds. `front`, `rear`, `side` and `plan` are fixed orthographic directions, and `collision` draws the boxes on the catalog frame. Without a view name the camera frames the assembled bounds. `--watch-pose FILE` follows an external rig preview without adding animation frames to the edit history.

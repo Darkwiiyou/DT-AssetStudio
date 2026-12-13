@@ -26,7 +26,10 @@ if len(sys.argv) > 2:
     supplied = json.loads(project.read_text(encoding="utf8"))
     report = check(project)
     assert report["asset"] == supplied["id"] and report["parts"] == len(supplied["parts"])
-    assert report["box_budget"] == f"{report['box_colliders']}/32"
+    if any(p.get("body") for p in supplied["parts"]):
+        assert "body_budgets" in report
+    else:
+        assert report["box_budget"] == f"{report['box_colliders']}/32"
     assert [e["part"] for e in report["fit"]] == [
         p["id"] for p in supplied["parts"] if p.get("collision", True)
     ]
@@ -114,6 +117,41 @@ with tempfile.TemporaryDirectory() as td:
     report = check(test)
     assert report["box_colliders"] == 33 and report["box_budget"] == "33/32"
     assert len(report["warnings"]) == 1 and "33" in report["warnings"][0] and "32" in report["warnings"][0]
+
+    # Two bodies can each stay under 32 while the file total does not.
+    def owned(body, n, x):
+        return [dict(a, id=f"{body}{i}", body=body, position=[x, i * 2.0, 0]) for i in range(n)]
+    put(dict(doc, parts=owned("frame", 20, 0) + owned("arm", 20, 10)))
+    report = check(test)
+    assert report["box_colliders"] == 40 and report["box_budget"] == "20/32"
+    assert report["body_budgets"] == {"frame": "20/32", "arm": "20/32"}
+    assert "warnings" not in report
+    exported = json.loads(run(tool, "export", test, t / "split"))
+    assert exported["box_budget"] == "20/32" and "warnings" not in exported
+
+    elbow = dict(a, id="elbow", shape="tube_bend", size=[.04, .12, .08], collision=False)
+    put(dict(doc, parts=[elbow]))
+    report = check(test)
+    assert any("third differs" in row for row in report["warnings"])
+    elbow["size"][2] = elbow["size"][0]
+    put(dict(doc, parts=[elbow]))
+    assert "warnings" not in check(test)
+
+    # Posed bounds follow the parent. Interference reports penetration, not a flush face.
+    left = dict(a, id="left", size=[1, 1, 1], position=[0, 0, 0], rotation=[0, 0, 0])
+    right = dict(left, id="right", position=[.5, 0, 0])
+    carrier = dict(left, id="carrier", position=[10, 0, 0])
+    child = dict(left, id="child", parent="carrier", position=[0, 0, 2])
+    trim = dict(left, id="trim", position=[.2, 0, 0], collision=False)
+    put(dict(doc, id="span", parts=[carrier, child, left, right, trim]))
+    span = json.loads(run(tool, "bounds", test))
+    assert [round(v, 6) for v in span["bounds"]["min"]] == [-.5, -.5, -.5]
+    assert [round(v, 6) for v in span["bounds"]["max"]] == [10.5, .5, 2.5]
+    by_id = {row["id"]: row["bounds"] for row in span["parts"]}
+    assert [round(v, 6) for v in by_id["child"]["min"]] == [9.5, -.5, 1.5]
+    hits = json.loads(run(tool, "interference", test))["overlaps"]
+    assert [row["parts"] for row in hits] == [["left", "right"]]
+    assert abs(hits[0]["overlap_m"] - .5) < 1e-6
 
     # --- invalid inputs fail exactly as before ---
     for invalid in ([], [dict(fitted[0], half=[1, 0, 1])], [dict(fitted[0], rot=[1, 1, 1, 1])]):

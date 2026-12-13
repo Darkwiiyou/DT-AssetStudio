@@ -178,7 +178,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int) {
     }else if(smoke && argc==5){
       const std::wstring poses[]={L"lift",L"dump",L"ripper",L"tracks"};
       auto it=std::find(std::begin(poses),std::end(poses),argv[4]);
-      require(it!=std::end(poses) && geometryEditor.isTrax,"Unknown Trax pose");
+      require(it!=std::end(poses),"Unknown render view");
+      require(geometryEditor.isTrax,"Trax inspection poses require \"drive\": \"trax\"");
       geometryEditor.inspect(int(it-std::begin(poses))+1);
     }
     if (!smoke)
